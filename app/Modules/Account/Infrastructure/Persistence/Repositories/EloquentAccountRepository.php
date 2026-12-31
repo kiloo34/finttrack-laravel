@@ -12,15 +12,29 @@ final class EloquentAccountRepository implements AccountRepositoryInterface
 {
     public function save(Account $account): void
     {
+        $id = $account->getId()->value();
+        $data = AccountMapper::toPersistence($account);
+
+        if (! ctype_digit($id)) {
+            $model = AccountModel::create($data);
+            $account->assignId(AccountId::fromString($model->id));
+
+            return;
+        }
+
         AccountModel::query()->updateOrCreate(
-            ['id' => $account->getId()->value()],
-            AccountMapper::toPersistence($account),
+            ['id' => (int) $id],
+            $data,
         );
     }
 
     public function findById(AccountId $id): ?Account
     {
-        $model = AccountModel::query()->with('provider')->find($id->value());
+        if (! ctype_digit($id->value())) {
+            return null;
+        }
+
+        $model = AccountModel::query()->with('provider')->find((int) $id->value());
 
         return $model ? AccountMapper::toDomain($model) : null;
     }

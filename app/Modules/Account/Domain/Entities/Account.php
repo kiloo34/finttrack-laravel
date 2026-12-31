@@ -10,7 +10,7 @@ use App\Modules\Account\Domain\ValueObjects\AccountId;
 final class Account
 {
     private function __construct(
-        private readonly AccountId $id,
+        private AccountId $id,
         private readonly int $userId,
         private string $name,
         private string $type,
@@ -104,6 +104,11 @@ final class Account
     }
 
     // Getters
+    public function assignId(AccountId $id): void
+    {
+        $this->id = $id;
+    }
+
     public function getId(): AccountId
     {
         return $this->id;
