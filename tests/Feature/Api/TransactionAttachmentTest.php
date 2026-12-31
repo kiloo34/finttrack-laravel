@@ -6,11 +6,10 @@ use App\Modules\Transaction\Infrastructure\Persistence\Eloquent\Models\Transacti
 use App\Modules\User\Infrastructure\Persistence\Eloquent\Models\UserModel as User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->artisan('db:seed', ['--class' => 'ConstantsSeeder']);
-    Storage::fake('public');
+    Storage::fake('local');
 
     $this->user = User::factory()->create();
     $this->account = Account::factory()->create(['user_id' => $this->user->id]);
@@ -42,15 +41,32 @@ it('can upload attachment successfully', function () {
         ]);
 
     $attachmentUrl = $response->json('data.attachment_url');
-    expect($attachmentUrl)->not->toBeEmpty();
+    expect($attachmentUrl)->toContain("/api/transactions/{$this->transaction->id}/attachment");
 
-    $this->assertDatabaseHas('transactions', [
-        'id' => $this->transaction->id,
-        'attachment_url' => $attachmentUrl,
-    ]);
+    $this->transaction->refresh();
+    expect($this->transaction->attachment_url)->toStartWith('attachments/');
+    Storage::disk('local')->assertExists($this->transaction->attachment_url);
 
-    $relativePath = Str::after($attachmentUrl, '/storage/');
-    Storage::disk('public')->assertExists($relativePath);
+    // Owner can fetch private attachment; another user gets 403
+    $this->actingAs($this->user, 'sanctum')
+        ->get($attachmentUrl)
+        ->assertOk();
+
+    $otherUser = User::factory()->create();
+    $this->actingAs($otherUser, 'sanctum')
+        ->get($attachmentUrl)
+        ->assertStatus(403);
+
+    // Replacing attachment deletes the old file
+    $oldPath = $this->transaction->attachment_url;
+    $newFile = UploadedFile::fake()->image('receipt-2.jpg');
+    $this->actingAs($this->user, 'sanctum')->postJson("/api/transactions/{$this->transaction->id}/attachment", [
+        'attachment' => $newFile,
+    ])->assertOk();
+
+    $this->transaction->refresh();
+    Storage::disk('local')->assertMissing($oldPath);
+    Storage::disk('local')->assertExists($this->transaction->attachment_url);
 });
 
 it('fails to upload if attachment is not an image', function () {

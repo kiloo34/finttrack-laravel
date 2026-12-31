@@ -119,7 +119,79 @@ it('soft deletes transaction and its ledger entries', function () {
 
     $response->assertStatus(204);
     $this->assertSoftDeleted('transactions', ['id' => $transaction->id]);
-    // Cannot check soft deleted ledger_entries easily if it doesn't have SoftDeletes trait, wait! Does LedgerEntry have SoftDeletes?
-    // Let's assume the DB cascade takes care of it or the model hook deletes it.
-    // We can just check that it's no longer retrievable if we want.
+});
+
+it('prevents creating, updating, or deleting another users transaction', function () {
+    $otherUser = User::factory()->create();
+    $otherAccount = Account::factory()->create(['user_id' => $otherUser->id]);
+    $otherCategory = Category::factory()->create(['user_id' => $otherUser->id, 'type' => 'expense']);
+    $otherTx = Transaction::factory()->create([
+        'account_id' => $otherAccount->id,
+        'category_id' => $otherCategory->id,
+        'type' => 'expense',
+        'amount' => 50000,
+    ]);
+
+    // Store against another user's account
+    $this->actingAs($this->user, 'sanctum')->postJson('/api/transactions', [
+        'account_id' => $otherAccount->id,
+        'category_id' => $this->category->id,
+        'type' => 'expense',
+        'amount' => 10000,
+        'currency' => 'IDR',
+        'transaction_date' => now()->format('Y-m-d'),
+    ])->assertStatus(422);
+
+    // Store against another user's category
+    $this->actingAs($this->user, 'sanctum')->postJson('/api/transactions', [
+        'account_id' => $this->account->id,
+        'category_id' => $otherCategory->id,
+        'type' => 'expense',
+        'amount' => 10000,
+        'currency' => 'IDR',
+        'transaction_date' => now()->format('Y-m-d'),
+    ])->assertStatus(422);
+
+    // Update another user's transaction
+    $this->actingAs($this->user, 'sanctum')->putJson("/api/transactions/{$otherTx->id}", [
+        'account_id' => $this->account->id,
+        'category_id' => $this->category->id,
+        'type' => 'expense',
+        'amount' => 99999,
+        'currency' => 'IDR',
+        'transaction_date' => now()->format('Y-m-d'),
+    ])->assertStatus(403);
+
+    // Delete another user's transaction
+    $this->actingAs($this->user, 'sanctum')->deleteJson("/api/transactions/{$otherTx->id}")
+        ->assertStatus(403);
+});
+
+it('recalculates both old and new account balances when moving a transaction', function () {
+    $accountA = Account::factory()->create(['user_id' => $this->user->id, 'initial_balance' => 1000000]);
+    $accountB = Account::factory()->create(['user_id' => $this->user->id, 'initial_balance' => 1000000]);
+
+    $createRes = $this->actingAs($this->user, 'sanctum')->postJson('/api/transactions', [
+        'account_id' => $accountA->id,
+        'category_id' => $this->category->id,
+        'type' => 'expense',
+        'amount' => 250000,
+        'currency' => 'IDR',
+        'transaction_date' => now()->format('Y-m-d'),
+    ])->assertStatus(201);
+
+    $txId = $createRes->json('data.id');
+    expect((float) $accountA->fresh()->current_balance)->toBe(750000.0);
+
+    $this->actingAs($this->user, 'sanctum')->putJson("/api/transactions/{$txId}", [
+        'account_id' => $accountB->id,
+        'category_id' => $this->category->id,
+        'type' => 'expense',
+        'amount' => 250000,
+        'currency' => 'IDR',
+        'transaction_date' => now()->format('Y-m-d'),
+    ])->assertOk();
+
+    expect((float) $accountA->fresh()->current_balance)->toBe(1000000.0);
+    expect((float) $accountB->fresh()->current_balance)->toBe(750000.0);
 });

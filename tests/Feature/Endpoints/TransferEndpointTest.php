@@ -46,6 +46,10 @@ it('can create a transfer and its two ledger entries', function () {
         'direction' => 'credit',
         'amount' => 200000,
     ]);
+
+    // Cached current_balance on both accounts must reflect the transfer
+    expect((float) $this->fromAccount->fresh()->current_balance)->toBe(800000.0);
+    expect((float) $this->toAccount->fresh()->current_balance)->toBe(round((float) $this->toAccount->initial_balance + 200000.0, 2));
 });
 
 it('fails to transfer between different users accounts', function () {
@@ -62,5 +66,21 @@ it('fails to transfer between different users accounts', function () {
     $response = $this->actingAs($this->user, 'sanctum')->postJson('/api/transfers', $data);
 
     // Should return 422 Unprocessable Entity due to validation in model/request
+    $response->assertStatus(422);
+});
+
+it('prevents transferring between two accounts owned by another user', function () {
+    $otherUser = User::factory()->create();
+    $otherFrom = Account::factory()->create(['user_id' => $otherUser->id, 'initial_balance' => 1000000]);
+    $otherTo = Account::factory()->create(['user_id' => $otherUser->id]);
+
+    $response = $this->actingAs($this->user, 'sanctum')->postJson('/api/transfers', [
+        'from_account_id' => $otherFrom->id,
+        'to_account_id' => $otherTo->id,
+        'amount' => 100000,
+        'currency' => 'IDR',
+        'transaction_date' => now()->format('Y-m-d'),
+    ]);
+
     $response->assertStatus(422);
 });
