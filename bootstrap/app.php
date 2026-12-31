@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\ProcessDueRecurringTransactions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,9 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: [
                 EnsureFrontendRequestsAreStateful::class,
             ],
-            append: [
-                ProcessDueRecurringTransactions::class,
-            ],
         );
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
@@ -33,7 +29,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
-            ProcessDueRecurringTransactions::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })
