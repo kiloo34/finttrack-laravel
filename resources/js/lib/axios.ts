@@ -4,7 +4,7 @@ const axios = Axios.create({
     baseURL: '/api',
     headers: {
         'X-Requested-With': 'XMLHttpRequest',
-        'Accept': 'application/json',
+        Accept: 'application/json',
     },
     withCredentials: true,
 });
@@ -22,8 +22,9 @@ axios.interceptors.response.use(
             console.error('API Authentication Error:', error.response?.status);
             // Removed automatic window.location.href = '/login' to prevent infinite loops.
         }
+
         return Promise.reject(error);
-    }
+    },
 );
 
 export default axios;

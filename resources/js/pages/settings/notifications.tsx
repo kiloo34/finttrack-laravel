@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
 
 export default function Notifications() {
     return (
@@ -10,17 +10,21 @@ export default function Notifications() {
 
             <div className="space-y-6">
                 <div className="mb-4">
-                    <h2 className="text-xl font-bold tracking-tight">Notifications</h2>
-                    <p className="text-sm text-muted-foreground mt-1">
+                    <h2 className="text-xl font-bold tracking-tight">
+                        Notifications
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Choose which alerts Fintrack sends you.
                     </p>
                 </div>
 
-                <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border bg-card text-card-foreground shadow-sm">
+                <div className="rounded-xl border border-sidebar-border/70 bg-card text-card-foreground shadow-sm dark:border-sidebar-border">
                     <div className="flex flex-col">
                         <div className="flex flex-row items-center justify-between p-6">
                             <div className="space-y-0.5">
-                                <Label className="text-base font-medium">Transaction alerts</Label>
+                                <Label className="text-base font-medium">
+                                    Transaction alerts
+                                </Label>
                                 <p className="text-sm text-muted-foreground">
                                     When a large transaction is recorded.
                                 </p>
@@ -30,7 +34,9 @@ export default function Notifications() {
                         <Separator />
                         <div className="flex flex-row items-center justify-between p-6">
                             <div className="space-y-0.5">
-                                <Label className="text-base font-medium">Budget warnings</Label>
+                                <Label className="text-base font-medium">
+                                    Budget warnings
+                                </Label>
                                 <p className="text-sm text-muted-foreground">
                                     When you exceed 80% of your category budget.
                                 </p>
@@ -40,7 +46,9 @@ export default function Notifications() {
                         <Separator />
                         <div className="flex flex-row items-center justify-between p-6">
                             <div className="space-y-0.5">
-                                <Label className="text-base font-medium">Bill reminders</Label>
+                                <Label className="text-base font-medium">
+                                    Bill reminders
+                                </Label>
                                 <p className="text-sm text-muted-foreground">
                                     When a scheduled bill is due soon.
                                 </p>
@@ -50,9 +58,12 @@ export default function Notifications() {
                         <Separator />
                         <div className="flex flex-row items-center justify-between p-6">
                             <div className="space-y-0.5">
-                                <Label className="text-base font-medium">Weekly summary</Label>
+                                <Label className="text-base font-medium">
+                                    Weekly summary
+                                </Label>
                                 <p className="text-sm text-muted-foreground">
-                                    A digest of your spending and income every Monday.
+                                    A digest of your spending and income every
+                                    Monday.
                                 </p>
                             </div>
                             <Switch defaultChecked />
@@ -63,8 +74,6 @@ export default function Notifications() {
         </>
     );
 }
-
-import { edit } from '@/routes/profile';
 
 Notifications.layout = {
     breadcrumbs: [

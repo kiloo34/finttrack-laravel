@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 interface PrivacyContextType {
     isPrivacyMode: boolean;
@@ -12,21 +12,20 @@ const PrivacyContext = createContext<PrivacyContextType>({
 
 export const usePrivacy = () => useContext(PrivacyContext);
 
-export const PrivacyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    // Always initialize as false to match SSR output, then sync from localStorage after mount
-    const [isPrivacyMode, setIsPrivacyMode] = useState(false);
-
-    useEffect(() => {
-        const stored = localStorage.getItem('privacy_mode');
-        if (stored === 'true') {
-            setIsPrivacyMode(true);
-        }
-    }, []);
+export const PrivacyProvider: React.FC<{ children: React.ReactNode }> = ({
+    children,
+}) => {
+    const [isPrivacyMode, setIsPrivacyMode] = useState(
+        () =>
+            typeof window !== 'undefined' &&
+            localStorage.getItem('privacy_mode') === 'true',
+    );
 
     const togglePrivacyMode = () => {
         setIsPrivacyMode((prev) => {
             const next = !prev;
             localStorage.setItem('privacy_mode', String(next));
+
             return next;
         });
     };

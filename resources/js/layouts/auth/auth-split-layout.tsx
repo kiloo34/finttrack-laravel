@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import type { PageProps } from '@/types';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { home } from '@/routes';
+import type { PageProps } from '@/types';
 import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSplitLayout({

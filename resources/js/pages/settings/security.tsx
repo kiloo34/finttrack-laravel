@@ -1,16 +1,16 @@
 import { Head, usePage, router } from '@inertiajs/react';
+import { Mail, Lock, KeyRound } from 'lucide-react';
 import { useState } from 'react';
+import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
 import Heading from '@/components/heading';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
-import { Button } from '@/components/ui/button';
-import { Mail, Lock, KeyRound } from 'lucide-react';
-import { edit } from '@/routes/security';
 import UpdatePasswordModal from '@/components/settings/UpdatePasswordModal';
-import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+import { Button } from '@/components/ui/button';
+import { edit } from '@/routes/security';
 import type { PageProps } from '@/types';
 
 type Props = {
@@ -58,7 +58,8 @@ export default function Security(props: Props) {
                                         {user.email}
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        Sign in with one-time codes sent to your email.
+                                        Sign in with one-time codes sent to your
+                                        email.
                                     </p>
                                 </div>
                             </div>
@@ -82,7 +83,11 @@ export default function Security(props: Props) {
                                     </p>
                                 </div>
                             </div>
-                            <Button variant="outline" size="sm" onClick={() => setIsPasswordModalOpen(true)}>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsPasswordModalOpen(true)}
+                            >
                                 Change
                             </Button>
                         </div>
@@ -100,13 +105,16 @@ export default function Security(props: Props) {
                                                 Passkey
                                             </p>
                                             <p className="text-sm text-muted-foreground">
-                                                Use Face ID, Touch ID, or a security key.
+                                                Use Face ID, Touch ID, or a
+                                                security key.
                                             </p>
                                         </div>
                                     </div>
-                                    <PasskeyRegistration onSuccess={handleRegisterSuccess} />
+                                    <PasskeyRegistration
+                                        onSuccess={handleRegisterSuccess}
+                                    />
                                 </div>
-                                
+
                                 {passkeys.length > 0 && (
                                     <div className="mt-4 rounded-md border border-border bg-muted/30">
                                         {passkeys.map((passkey) => (

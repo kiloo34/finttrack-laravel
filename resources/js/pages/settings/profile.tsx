@@ -1,7 +1,10 @@
 import { Head, usePage, useForm } from '@inertiajs/react';
-import { FormEventHandler, useState, useEffect } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Upload } from 'lucide-react';
+import type { FormEventHandler } from 'react';
+import { useState } from 'react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -11,11 +14,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Upload } from 'lucide-react';
-import InputError from '@/components/input-error';
+import { useAppearance } from '@/hooks/use-appearance';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
-import { useAppearance } from '@/hooks/use-appearance';
 
 type PageProps = {
     auth: Auth;
@@ -33,14 +34,12 @@ export default function Profile() {
     });
 
     // Handle First and Last name splitting/combining
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
-
-    useEffect(() => {
-        const parts = auth.user.name.split(' ');
-        setFirstName(parts[0] || '');
-        setLastName(parts.slice(1).join(' ') || '');
-    }, [auth.user.name]);
+    const [firstName, setFirstName] = useState(
+        () => auth.user.name.split(' ')[0] || '',
+    );
+    const [lastName, setLastName] = useState(
+        () => auth.user.name.split(' ').slice(1).join(' ') || '',
+    );
 
     const handleFirstNameChange = (val: string) => {
         setFirstName(val);
@@ -63,31 +62,42 @@ export default function Profile() {
             <h1 className="sr-only">Profile settings</h1>
 
             <div className="space-y-10">
-                
                 {/* Profile Section */}
                 <section>
                     <div className="mb-4">
-                        <h2 className="text-xl font-bold tracking-tight">Profile</h2>
-                        <p className="text-sm text-muted-foreground mt-1">Update your photo and personal details.</p>
+                        <h2 className="text-xl font-bold tracking-tight">
+                            Profile
+                        </h2>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Update your photo and personal details.
+                        </p>
                     </div>
 
-                    <Card className="shadow-sm border-sidebar-border/70 dark:border-sidebar-border">
+                    <Card className="border-sidebar-border/70 shadow-sm dark:border-sidebar-border">
                         <form onSubmit={submit}>
-                            <CardContent className="p-6 space-y-6">
+                            <CardContent className="space-y-6 p-6">
                                 {/* Avatar */}
                                 <div className="flex items-center gap-6">
-                                    <div className="h-16 w-16 overflow-hidden rounded-full bg-muted border border-border">
-                                        <img 
-                                            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(auth.user.name)}&background=random`} 
-                                            alt="Avatar" 
-                                            className="h-full w-full object-cover" 
+                                    <div className="h-16 w-16 overflow-hidden rounded-full border border-border bg-muted">
+                                        <img
+                                            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(auth.user.name)}&background=random`}
+                                            alt="Avatar"
+                                            className="h-full w-full object-cover"
                                         />
                                     </div>
                                     <div className="flex items-center gap-4">
-                                        <Button variant="outline" type="button" size="sm">
-                                            <Upload className="mr-2 h-4 w-4" /> Upload
+                                        <Button
+                                            variant="outline"
+                                            type="button"
+                                            size="sm"
+                                        >
+                                            <Upload className="mr-2 h-4 w-4" />{' '}
+                                            Upload
                                         </Button>
-                                        <button type="button" className="text-sm font-medium text-red-600 hover:text-red-700 transition-colors">
+                                        <button
+                                            type="button"
+                                            className="text-sm font-medium text-red-600 transition-colors hover:text-red-700"
+                                        >
                                             Remove
                                         </button>
                                     </div>
@@ -97,24 +107,39 @@ export default function Profile() {
                                 <div>
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="space-y-2">
-                                            <Label htmlFor="firstName">First name</Label>
+                                            <Label htmlFor="firstName">
+                                                First name
+                                            </Label>
                                             <Input
                                                 id="firstName"
                                                 value={firstName}
-                                                onChange={(e) => handleFirstNameChange(e.target.value)}
+                                                onChange={(e) =>
+                                                    handleFirstNameChange(
+                                                        e.target.value,
+                                                    )
+                                                }
                                                 required
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="lastName">Last name</Label>
+                                            <Label htmlFor="lastName">
+                                                Last name
+                                            </Label>
                                             <Input
                                                 id="lastName"
                                                 value={lastName}
-                                                onChange={(e) => handleLastNameChange(e.target.value)}
+                                                onChange={(e) =>
+                                                    handleLastNameChange(
+                                                        e.target.value,
+                                                    )
+                                                }
                                             />
                                         </div>
                                     </div>
-                                    <InputError message={errors.name} className="mt-2" />
+                                    <InputError
+                                        message={errors.name}
+                                        className="mt-2"
+                                    />
                                 </div>
 
                                 {/* Email */}
@@ -124,35 +149,52 @@ export default function Profile() {
                                         id="email"
                                         type="email"
                                         value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
+                                        onChange={(e) =>
+                                            setData('email', e.target.value)
+                                        }
                                         required
                                     />
-                                    <InputError message={errors.email} className="mt-2" />
+                                    <InputError
+                                        message={errors.email}
+                                        className="mt-2"
+                                    />
                                 </div>
 
                                 {/* Country */}
                                 <div className="space-y-2">
-                                    <Label htmlFor="country">Country of residence</Label>
+                                    <Label htmlFor="country">
+                                        Country of residence
+                                    </Label>
                                     <Select defaultValue="US">
                                         <SelectTrigger id="country">
                                             <SelectValue placeholder="Select country" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="US">United States</SelectItem>
-                                            <SelectItem value="UK">United Kingdom</SelectItem>
-                                            <SelectItem value="CA">Canada</SelectItem>
-                                            <SelectItem value="AU">Australia</SelectItem>
-                                            <SelectItem value="ID">Indonesia</SelectItem>
+                                            <SelectItem value="US">
+                                                United States
+                                            </SelectItem>
+                                            <SelectItem value="UK">
+                                                United Kingdom
+                                            </SelectItem>
+                                            <SelectItem value="CA">
+                                                Canada
+                                            </SelectItem>
+                                            <SelectItem value="AU">
+                                                Australia
+                                            </SelectItem>
+                                            <SelectItem value="ID">
+                                                Indonesia
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 {/* Submit */}
                                 <div className="flex justify-end pt-4">
-                                    <Button 
-                                        type="submit" 
-                                        disabled={processing} 
-                                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                                    <Button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="bg-blue-600 text-white hover:bg-blue-700"
                                     >
                                         Save Changes
                                     </Button>
@@ -165,30 +207,43 @@ export default function Profile() {
                 {/* Appearance Section */}
                 <section>
                     <div className="mb-4">
-                        <h2 className="text-xl font-bold tracking-tight">Appearance</h2>
+                        <h2 className="text-xl font-bold tracking-tight">
+                            Appearance
+                        </h2>
                     </div>
 
-                    <Card className="shadow-sm border-sidebar-border/70 dark:border-sidebar-border">
+                    <Card className="border-sidebar-border/70 shadow-sm dark:border-sidebar-border">
                         <CardContent className="p-6">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                                 <div>
-                                    <h3 className="text-sm font-medium">Theme</h3>
-                                    <p className="text-sm text-muted-foreground mt-1">
-                                        Override your browser's preferred theme setting.
+                                    <h3 className="text-sm font-medium">
+                                        Theme
+                                    </h3>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Override your browser's preferred theme
+                                        setting.
                                     </p>
                                 </div>
                                 <div className="w-full sm:w-48">
-                                    <Select 
-                                        value={appearance} 
-                                        onValueChange={(val) => updateAppearance(val as any)}
+                                    <Select
+                                        value={appearance}
+                                        onValueChange={(val) =>
+                                            updateAppearance(val as any)
+                                        }
                                     >
                                         <SelectTrigger>
                                             <SelectValue placeholder="System" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="light">Light</SelectItem>
-                                            <SelectItem value="dark">Dark</SelectItem>
-                                            <SelectItem value="system">System</SelectItem>
+                                            <SelectItem value="light">
+                                                Light
+                                            </SelectItem>
+                                            <SelectItem value="dark">
+                                                Dark
+                                            </SelectItem>
+                                            <SelectItem value="system">
+                                                System
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -196,7 +251,6 @@ export default function Profile() {
                         </CardContent>
                     </Card>
                 </section>
-                
             </div>
         </>
     );

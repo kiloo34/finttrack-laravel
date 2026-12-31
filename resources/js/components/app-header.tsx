@@ -1,13 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import type { PageProps } from '@/types';
 import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff } from 'lucide-react';
-import { usePrivacy } from '@/contexts/PrivacyContext';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -32,10 +30,12 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { usePrivacy } from '@/contexts/PrivacyContext';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
 import { cn, toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import type { PageProps } from '@/types';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -181,14 +181,22 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     </div>
 
                     <div className="ml-auto flex items-center space-x-2">
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            onClick={togglePrivacyMode} 
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={togglePrivacyMode}
                             className="h-9 w-9 text-muted-foreground hover:text-foreground"
-                            title={isPrivacyMode ? "Show balances" : "Hide balances"}
+                            title={
+                                isPrivacyMode
+                                    ? 'Show balances'
+                                    : 'Hide balances'
+                            }
                         >
-                            {isPrivacyMode ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            {isPrivacyMode ? (
+                                <EyeOff className="h-5 w-5" />
+                            ) : (
+                                <Eye className="h-5 w-5" />
+                            )}
                         </Button>
                         <div className="relative flex items-center space-x-1">
                             <Button

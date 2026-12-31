@@ -1,21 +1,26 @@
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import axios from '@/lib/axios';
-import { Category } from '@/types/finance';
-import { Button } from '@/components/ui/button';
 import { Plus, Tags, Edit2, TrendingDown, TrendingUp } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import CategoryModal from '@/components/categories/CategoryModal';
+import { Button } from '@/components/ui/button';
+import axios from '@/lib/axios';
+import type { Category } from '@/types/finance';
 
 export default function CategoriesIndex() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+        null,
+    );
 
     const fetchCategories = async () => {
         setIsLoading(true);
+
         try {
-            const response = await axios.get<{ data: Category[] }>('/categories');
+            const response = await axios.get<{ data: Category[] }>(
+                '/categories',
+            );
             setCategories(response.data.data);
         } catch (error) {
             console.error('Failed to fetch categories', error);
@@ -25,7 +30,20 @@ export default function CategoriesIndex() {
     };
 
     useEffect(() => {
-        fetchCategories();
+        const loadCategories = async () => {
+            try {
+                const response = await axios.get<{ data: Category[] }>(
+                    '/categories',
+                );
+                setCategories(response.data.data);
+            } catch (error) {
+                console.error('Failed to fetch categories', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        void loadCategories();
     }, []);
 
     const handleOpenModal = (category?: Category) => {
@@ -38,51 +56,59 @@ export default function CategoriesIndex() {
         setSelectedCategory(null);
     };
 
-    const [expandedCategories, setExpandedCategories] = useState<Record<number, boolean>>({});
+    const [expandedCategories, setExpandedCategories] = useState<
+        Record<number, boolean>
+    >({});
 
     const toggleExpand = (id: number, e: React.MouseEvent) => {
         e.stopPropagation();
-        setExpandedCategories(prev => ({
+        setExpandedCategories((prev) => ({
             ...prev,
-            [id]: !prev[id]
+            [id]: !prev[id],
         }));
     };
 
     // Build hierarchical tree
-    const rootCategories = categories.filter(c => c.parent_id === null);
-    
-    const incomeCategories = rootCategories.filter(c => c.type === 'income');
-    const expenseCategories = rootCategories.filter(c => c.type === 'expense');
+    const rootCategories = categories.filter((c) => c.parent_id === null);
+
+    const incomeCategories = rootCategories.filter((c) => c.type === 'income');
+    const expenseCategories = rootCategories.filter(
+        (c) => c.type === 'expense',
+    );
 
     const renderCategoryItem = (category: Category, isSubcategory = false) => {
-        const children = categories.filter(c => c.parent_id === category.id);
-        const Icon = category.type === 'income' ? TrendingUp : TrendingDown;
-        const colorClass = category.type === 'income' ? 'text-emerald-500 bg-emerald-50' : 'text-red-500 bg-red-50';
+        const children = categories.filter((c) => c.parent_id === category.id);
+        const colorClass =
+            category.type === 'income'
+                ? 'text-emerald-500 bg-emerald-50'
+                : 'text-red-500 bg-red-50';
         const isExpanded = !!expandedCategories[category.id];
 
         return (
             <div key={category.id} className="space-y-2">
-                <div 
+                <div
                     className={`flex items-center justify-between rounded-xl border bg-card p-4 shadow-sm transition-colors ${isSubcategory ? 'ml-8 bg-muted/20' : ''} ${children.length > 0 ? 'cursor-pointer hover:bg-muted/50' : ''}`}
                     onClick={(e) => {
-                        if (children.length > 0) toggleExpand(category.id, e);
+                        if (children.length > 0) {
+                            toggleExpand(category.id, e);
+                        }
                     }}
                 >
                     <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-lg ${colorClass}`}>
+                        <div className={`rounded-lg p-2 ${colorClass}`}>
                             <Tags className="h-4 w-4" />
                         </div>
                         <span className="font-medium">{category.name}</span>
                         {children.length > 0 && !isSubcategory && (
-                            <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground flex items-center gap-1">
+                            <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
                                 {children.length} sub
                             </span>
                         )}
                     </div>
                     <div className="flex items-center gap-2">
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
+                        <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleOpenModal(category);
@@ -91,9 +117,9 @@ export default function CategoriesIndex() {
                             <Edit2 className="h-4 w-4" />
                         </Button>
                         {children.length > 0 && (
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
+                            <Button
+                                variant="ghost"
+                                size="icon"
                                 className="h-8 w-8 text-muted-foreground"
                                 onClick={(e) => toggleExpand(category.id, e)}
                             >
@@ -107,7 +133,7 @@ export default function CategoriesIndex() {
                                     strokeWidth="2"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
-                                    className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                                    className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                                 >
                                     <path d="m6 9 6 6 6-6" />
                                 </svg>
@@ -115,11 +141,13 @@ export default function CategoriesIndex() {
                         )}
                     </div>
                 </div>
-                
+
                 {/* Render children */}
                 {children.length > 0 && isExpanded && (
-                    <div className="space-y-2 mt-2 animate-in slide-in-from-top-2 fade-in duration-200">
-                        {children.map(child => renderCategoryItem(child, true))}
+                    <div className="mt-2 animate-in space-y-2 duration-200 fade-in slide-in-from-top-2">
+                        {children.map((child) =>
+                            renderCategoryItem(child, true),
+                        )}
                     </div>
                 )}
             </div>
@@ -129,11 +157,13 @@ export default function CategoriesIndex() {
     return (
         <div className="flex h-full flex-1 flex-col gap-6 p-6">
             <Head title="Categories" />
-            
+
             <div className="flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-semibold">Categories</h1>
-                    <p className="text-sm text-muted-foreground mt-1">Organize your income and expenses.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Organize your income and expenses.
+                    </p>
                 </div>
                 <Button onClick={() => handleOpenModal()}>
                     <Plus className="mr-2 h-4 w-4" /> Add Category
@@ -145,17 +175,25 @@ export default function CategoriesIndex() {
                 <div className="space-y-4">
                     <div className="flex items-center gap-2">
                         <TrendingDown className="h-5 w-5 text-red-500" />
-                        <h2 className="text-xl font-medium">Expense Categories</h2>
+                        <h2 className="text-xl font-medium">
+                            Expense Categories
+                        </h2>
                     </div>
                     <div className="grid gap-3">
                         {isLoading ? (
-                            <p className="text-sm text-muted-foreground">Loading...</p>
+                            <p className="text-sm text-muted-foreground">
+                                Loading...
+                            </p>
                         ) : expenseCategories.length === 0 ? (
-                            <div className="py-6 text-center border rounded-xl bg-card border-dashed">
-                                <p className="text-sm text-muted-foreground">No expense categories yet.</p>
+                            <div className="rounded-xl border border-dashed bg-card py-6 text-center">
+                                <p className="text-sm text-muted-foreground">
+                                    No expense categories yet.
+                                </p>
                             </div>
                         ) : (
-                            expenseCategories.map(category => renderCategoryItem(category))
+                            expenseCategories.map((category) =>
+                                renderCategoryItem(category),
+                            )
                         )}
                     </div>
                 </div>
@@ -164,25 +202,33 @@ export default function CategoriesIndex() {
                 <div className="space-y-4">
                     <div className="flex items-center gap-2">
                         <TrendingUp className="h-5 w-5 text-emerald-500" />
-                        <h2 className="text-xl font-medium">Income Categories</h2>
+                        <h2 className="text-xl font-medium">
+                            Income Categories
+                        </h2>
                     </div>
                     <div className="grid gap-3">
                         {isLoading ? (
-                            <p className="text-sm text-muted-foreground">Loading...</p>
+                            <p className="text-sm text-muted-foreground">
+                                Loading...
+                            </p>
                         ) : incomeCategories.length === 0 ? (
-                            <div className="py-6 text-center border rounded-xl bg-card border-dashed">
-                                <p className="text-sm text-muted-foreground">No income categories yet.</p>
+                            <div className="rounded-xl border border-dashed bg-card py-6 text-center">
+                                <p className="text-sm text-muted-foreground">
+                                    No income categories yet.
+                                </p>
                             </div>
                         ) : (
-                            incomeCategories.map(category => renderCategoryItem(category))
+                            incomeCategories.map((category) =>
+                                renderCategoryItem(category),
+                            )
                         )}
                     </div>
                 </div>
             </div>
 
-            <CategoryModal 
-                isOpen={isModalOpen} 
-                onClose={handleCloseModal} 
+            <CategoryModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
                 onSuccess={fetchCategories}
                 category={selectedCategory}
                 allCategories={categories}

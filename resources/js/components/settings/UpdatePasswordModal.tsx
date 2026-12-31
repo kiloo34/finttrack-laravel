@@ -4,15 +4,15 @@ import SecurityController from '@/actions/App/Modules/User/Presentation/Http/Con
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-    DialogFooter
+    DialogFooter,
 } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 interface UpdatePasswordModalProps {
     isOpen: boolean;
@@ -20,7 +20,11 @@ interface UpdatePasswordModalProps {
     passwordRules: string;
 }
 
-export default function UpdatePasswordModal({ isOpen, onClose, passwordRules }: UpdatePasswordModalProps) {
+export default function UpdatePasswordModal({
+    isOpen,
+    onClose,
+    passwordRules,
+}: UpdatePasswordModalProps) {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -30,7 +34,8 @@ export default function UpdatePasswordModal({ isOpen, onClose, passwordRules }: 
                 <DialogHeader>
                     <DialogTitle>Update password</DialogTitle>
                     <DialogDescription>
-                        Ensure your account is using a long, random password to stay secure.
+                        Ensure your account is using a long, random password to
+                        stay secure.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -112,7 +117,11 @@ export default function UpdatePasswordModal({ isOpen, onClose, passwordRules }: 
                             </div>
 
                             <DialogFooter>
-                                <Button type="button" variant="outline" onClick={onClose}>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={onClose}
+                                >
                                     Cancel
                                 </Button>
                                 <Button

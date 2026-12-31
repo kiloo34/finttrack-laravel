@@ -8,9 +8,12 @@ export default function DangerZone() {
 
             <div className="space-y-6">
                 <div className="mb-4">
-                    <h2 className="text-xl font-bold tracking-tight">Danger zone</h2>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Irreversible actions for your account. Proceed with care.
+                    <h2 className="text-xl font-bold tracking-tight">
+                        Danger zone
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Irreversible actions for your account. Proceed with
+                        care.
                     </p>
                 </div>
 

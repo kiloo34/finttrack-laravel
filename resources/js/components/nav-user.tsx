@@ -1,5 +1,4 @@
 import { usePage } from '@inertiajs/react';
-import type { PageProps } from '@/types';
 import { ChevronsUpDown } from 'lucide-react';
 import {
     DropdownMenu,
@@ -15,6 +14,7 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useIsMobile } from '@/hooks/use-mobile';
+import type { PageProps } from '@/types';
 
 export function NavUser() {
     const { auth } = usePage<PageProps>().props;

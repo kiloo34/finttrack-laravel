@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react';
-import type { PageProps } from '@/types';
 import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import type { PageProps } from '@/types';
 import type { AppVariant } from '@/types';
 
 type Props = {

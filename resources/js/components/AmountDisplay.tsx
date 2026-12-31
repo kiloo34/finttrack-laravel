@@ -29,7 +29,8 @@ export default function AmountDisplay({
 
     return (
         <span className={className}>
-            {showSymbol && `${symbol} `}{formattedAmount}
+            {showSymbol && `${symbol} `}
+            {formattedAmount}
         </span>
     );
 }

@@ -1,9 +1,9 @@
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { SidebarTrigger } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
-import { usePrivacy } from '@/contexts/PrivacyContext';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
+import { Button } from '@/components/ui/button';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { usePrivacy } from '@/contexts/PrivacyContext';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({
@@ -19,17 +19,21 @@ export function AppSidebarHeader({
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
-            
+
             <div className="ml-auto flex items-center gap-2">
                 <NotificationDropdown />
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={togglePrivacyMode} 
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={togglePrivacyMode}
                     className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                    title={isPrivacyMode ? "Show balances" : "Hide balances"}
+                    title={isPrivacyMode ? 'Show balances' : 'Hide balances'}
                 >
-                    {isPrivacyMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {isPrivacyMode ? (
+                        <EyeOff className="h-4 w-4" />
+                    ) : (
+                        <Eye className="h-4 w-4" />
+                    )}
                 </Button>
             </div>
         </header>

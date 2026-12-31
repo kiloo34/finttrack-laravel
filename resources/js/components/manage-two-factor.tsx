@@ -51,9 +51,9 @@ export default function ManageTwoFactor(props: Props) {
                 title="Two-factor authentication"
                 description="Add an extra layer of security when you sign in."
             />
-            
+
             <div className="overflow-hidden rounded-lg border border-border bg-card p-4 sm:px-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-4">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
                             <Smartphone className="h-5 w-5 text-muted-foreground" />
@@ -63,14 +63,15 @@ export default function ManageTwoFactor(props: Props) {
                                 Authenticator app
                             </p>
                             <p className="text-sm text-muted-foreground">
-                                Use an app like 1Password or Authy to generate codes.
+                                Use an app like 1Password or Authy to generate
+                                codes.
                             </p>
                         </div>
                     </div>
 
                     <div>
                         {twoFactorEnabled ? (
-                            <div className="flex gap-2 items-center">
+                            <div className="flex items-center gap-2">
                                 <Form {...disable.form()}>
                                     {({ processing }) => (
                                         <Button
@@ -87,16 +88,27 @@ export default function ManageTwoFactor(props: Props) {
                         ) : (
                             <>
                                 {hasSetupData ? (
-                                    <Button size="sm" onClick={() => setShowSetupModal(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+                                    <Button
+                                        size="sm"
+                                        onClick={() => setShowSetupModal(true)}
+                                        className="bg-blue-600 text-white hover:bg-blue-700"
+                                    >
                                         Continue setup
                                     </Button>
                                 ) : (
                                     <Form
                                         {...enable.form()}
-                                        onSuccess={() => setShowSetupModal(true)}
+                                        onSuccess={() =>
+                                            setShowSetupModal(true)
+                                        }
                                     >
                                         {({ processing }) => (
-                                            <Button size="sm" type="submit" disabled={processing} className="bg-blue-600 hover:bg-blue-700 text-white">
+                                            <Button
+                                                size="sm"
+                                                type="submit"
+                                                disabled={processing}
+                                                className="bg-blue-600 text-white hover:bg-blue-700"
+                                            >
                                                 Set up
                                             </Button>
                                         )}
@@ -108,7 +120,7 @@ export default function ManageTwoFactor(props: Props) {
                 </div>
 
                 {twoFactorEnabled && (
-                    <div className="mt-6 pt-6 border-t border-border">
+                    <div className="mt-6 border-t border-border pt-6">
                         <TwoFactorRecoveryCodes
                             recoveryCodesList={recoveryCodesList}
                             fetchRecoveryCodes={fetchRecoveryCodes}

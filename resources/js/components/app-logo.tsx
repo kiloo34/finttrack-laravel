@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/react';
-import type { PageProps } from '@/types';
-
 import AppLogoIcon from '@/components/app-logo-icon';
+import type { PageProps } from '@/types';
 
 export default function AppLogo() {
     const { name } = usePage<PageProps>().props;

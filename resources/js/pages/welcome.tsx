@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import type { PageProps } from '@/types';
 import { dashboard, login } from '@/routes';
 import { register } from '@/routes';
+import type { PageProps } from '@/types';
 
 export default function Welcome() {
     const { auth } = usePage<PageProps>().props;

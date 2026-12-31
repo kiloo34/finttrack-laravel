@@ -48,7 +48,7 @@ export interface Transaction {
     status?: 'pending' | 'completed' | 'cancelled';
     reference?: string | null;
     created_at: string;
-    
+
     // Relationships if loaded
     account?: Account;
     category?: Category;
