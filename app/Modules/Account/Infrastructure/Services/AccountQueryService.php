@@ -20,9 +20,13 @@ final class AccountQueryService
 
     public function findForUser(string $id, int $userId): ?AccountModel
     {
+        if (! ctype_digit($id)) {
+            return null;
+        }
+
         return AccountModel::query()
             ->with(['provider', 'investmentAssets'])
-            ->where('id', $id)
+            ->where('id', (int) $id)
             ->where('user_id', $userId)
             ->first();
     }
