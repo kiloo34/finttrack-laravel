@@ -56,18 +56,18 @@ export interface Transaction {
 
 export interface RecurringTransaction {
     id: number;
-    user_id: number;
-    account_id: number;
-    destination_account_id: number | null;
-    category_id: number | null;
+    userId: number;
+    accountId: number;
+    destinationAccountId: number | null;
+    categoryId: number | null;
     type: 'income' | 'expense' | 'transfer';
     amount: number | string;
     currency: string;
     description: string | null;
     frequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
-    execution_type: 'auto_complete' | 'draft';
-    next_run_date: string;
-    is_active: boolean;
+    executionType: 'auto_complete' | 'draft';
+    nextRunDate: string;
+    isActive: boolean;
 }
 
 export interface Transfer {

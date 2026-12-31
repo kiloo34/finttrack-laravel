@@ -360,7 +360,7 @@ export default function RecurringTransactionForm({
                 <Switch
                     id="is_active"
                     checked={data.is_active}
-                    onCheckedChange={(checked) => setData('is_active', checked)}
+                    onChange={(e) => setData('is_active', e.target.checked)}
                 />
                 <Label htmlFor="is_active">Active Schedule</Label>
             </div>

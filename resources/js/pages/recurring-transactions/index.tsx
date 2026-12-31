@@ -272,12 +272,6 @@ export default function RecurringTransactionsPage() {
                                             <div className="text-right">
                                                 <AmountDisplay
                                                     amount={Number(rt.amount)}
-                                                    type={
-                                                        rt.type as
-                                                            | 'income'
-                                                            | 'expense'
-                                                            | 'transfer'
-                                                    }
                                                     className="text-lg font-bold"
                                                 />
                                                 <div className="mt-1 flex items-center justify-end gap-1 text-xs text-muted-foreground">

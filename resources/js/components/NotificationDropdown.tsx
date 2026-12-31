@@ -22,6 +22,19 @@ export function NotificationDropdown() {
         useState<NotificationItem | null>(null);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
 
+    const fetchNotifications = async () => {
+        try {
+            const response = await axios.get('/notifications');
+            setNotifications(response.data.notifications);
+            setUnreadCount(
+                response.data.notifications.filter((n: any) => !n.read_at)
+                    .length,
+            );
+        } catch (error) {
+            console.error('Failed to fetch notifications', error);
+        }
+    };
+
     useEffect(() => {
         const loadNotifications = async () => {
             try {
