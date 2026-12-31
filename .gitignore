@@ -21,12 +21,30 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-*.log
 /auth.json
 /.fleet
 /.idea
 /.nova
 /.vscode
 /.zed
-/graphify-out
-/.pnpm-store
+desktop.ini
+Screenshot *.png
+
+# Temporary Agent Scripts
+.scratch/
+
+.agents/
+.gemini/
+.claude/
+/.vitest/
+/graphify-out/
+*.csv
+database/*.sqlite
+
+# Database dumps & local artifacts (never commit production dumps)
+/wlms_prod.sql
+/wlms_prod.dump
+*.dump
+*.sql.gz
+/test_validation.php
+/revisi/
