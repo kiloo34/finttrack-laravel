@@ -63,6 +63,12 @@ class AccountModel extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (AccountModel $account) {
+            if (! array_key_exists('current_balance', $account->getAttributes()) || $account->getRawOriginal('current_balance') === null) {
+                $account->current_balance = $account->initial_balance ?? 0;
+            }
+        });
+
         static::deleting(function (AccountModel $account) {
             if ($account->transactions()->exists()) {
                 throw new \Exception('Account cannot be deleted because it has related transactions.');

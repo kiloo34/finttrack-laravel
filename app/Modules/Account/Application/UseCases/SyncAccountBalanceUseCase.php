@@ -39,11 +39,11 @@ final class SyncAccountBalanceUseCase
             throw new \InvalidArgumentException('Account not found');
         }
 
-        // Calculate current system balance
+        // Calculate current system balance through end of sync day
         $systemBalance = $this->accountBalanceService->calculate(
             (int) $account->getId()->value(),
             $account->getInitialBalance(),
-            $date
+            $date->copy()->endOfDay()
         );
 
         $discrepancy = bcsub($actualBalance, $systemBalance, 2);

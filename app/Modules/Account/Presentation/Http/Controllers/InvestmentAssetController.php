@@ -74,7 +74,7 @@ class InvestmentAssetController extends Controller
         $validated = $request->validate([
             'prices' => 'required|array',
             'prices.*.asset_id' => 'required|integer',
-            'prices.*.current_market_price' => 'required|numeric',
+            'prices.*.current_market_price' => 'required|numeric|min:0',
         ]);
 
         $account = $this->accountRepository->findById(AccountId::fromString((string) $accountId));

@@ -38,6 +38,6 @@ final class EloquentAccountRepository implements AccountRepositoryInterface
 
     public function delete(AccountId $id): void
     {
-        AccountModel::query()->where('id', $id->value())->delete();
+        AccountModel::query()->find($id->value())?->delete();
     }
 }

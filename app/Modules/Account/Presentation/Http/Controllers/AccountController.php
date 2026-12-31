@@ -7,7 +7,7 @@ use App\Modules\Account\Application\UseCases\DeleteAccountUseCase;
 use App\Modules\Account\Application\UseCases\SyncAccountBalanceUseCase;
 use App\Modules\Account\Application\UseCases\UpdateAccountUseCase;
 use App\Modules\Account\Domain\ValueObjects\AccountId;
-use App\Modules\Account\Infrastructure\Persistence\Eloquent\Models\AccountModel;
+use App\Modules\Account\Infrastructure\Services\AccountQueryService;
 use App\Modules\Account\Presentation\Http\Requests\StoreAccountHttpRequest;
 use App\Modules\Account\Presentation\Http\Requests\SyncAccountBalanceHttpRequest;
 use App\Modules\Account\Presentation\Http\Requests\UpdateAccountHttpRequest;
@@ -24,6 +24,7 @@ final class AccountController
         private readonly CreateAccountUseCase $createUseCase,
         private readonly UpdateAccountUseCase $updateUseCase,
         private readonly DeleteAccountUseCase $deleteUseCase,
+        private readonly AccountQueryService $accountQueryService,
         private readonly AuditService $auditService,
     ) {}
 
@@ -32,12 +33,7 @@ final class AccountController
         /** @var int $userId */
         $userId = auth()->id();
 
-        $accounts = AccountModel::query()
-            ->with(['provider', 'investmentAssets'])
-            ->where('user_id', $userId)
-            ->get();
-
-        return AccountResource::collection($accounts);
+        return AccountResource::collection($this->accountQueryService->listForUser($userId));
     }
 
     public function store(StoreAccountHttpRequest $request): JsonResponse
@@ -56,12 +52,9 @@ final class AccountController
         /** @var int $userId */
         $userId = auth()->id();
 
-        $account = AccountModel::query()
-            ->with(['provider', 'investmentAssets'])
-            ->where('id', $id)
-            ->first();
+        $account = $this->accountQueryService->findForUser($id, $userId);
 
-        if (! $account || $account->user_id !== $userId) {
+        if (! $account) {
             abort(404, 'Account not found.');
         }
 
@@ -108,7 +101,7 @@ final class AccountController
         $userId = auth()->id();
 
         // Ensure the account belongs to the user
-        $account = AccountModel::where('id', $id)->where('user_id', $userId)->first();
+        $account = $this->accountQueryService->findForUser($id, $userId);
         if (! $account) {
             abort(404, 'Account not found.');
         }

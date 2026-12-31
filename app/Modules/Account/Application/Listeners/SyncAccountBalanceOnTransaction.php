@@ -25,11 +25,11 @@ final class SyncAccountBalanceOnTransaction
 
     public function handleUpdated(TransactionUpdated $event): void
     {
-        // For updates, the account could have changed (e.g. transfer correction),
-        // or the amount could have changed. Just recalculating the current account is usually enough.
-        // If the oldAccountId was available in the event, we would update both.
-        // For safety, we update the one tied to the event.
         $this->balanceService->recalculateAndUpdate($event->accountId);
+
+        if ($event->previousAccountId !== null && $event->previousAccountId !== $event->accountId) {
+            $this->balanceService->recalculateAndUpdate($event->previousAccountId);
+        }
     }
 
     public function handleDeleted(TransactionDeleted $event): void
