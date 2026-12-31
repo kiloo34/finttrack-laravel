@@ -21,8 +21,14 @@ class StoreTransactionHttpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'account_id' => ['required', 'exists:accounts,id'],
-            'category_id' => ['nullable', 'exists:categories,id'],
+            'account_id' => ['required', Rule::exists('accounts', 'id')->where('user_id', auth()->id())],
+            'category_id' => [
+                'nullable',
+                Rule::exists('categories', 'id')->where(function ($q) {
+                    $q->where('user_id', auth()->id())
+                        ->orWhere('is_system', true);
+                }),
+            ],
             'type' => ['required', 'string', Rule::exists('transaction_types', 'value')],
             'amount' => ['required', 'numeric', 'gt:0', 'max:99999999999999'],
             'currency' => ['nullable', 'string', 'size:3'],

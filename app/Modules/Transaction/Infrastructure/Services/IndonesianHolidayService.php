@@ -33,32 +33,38 @@ final class IndonesianHolidayService implements HolidayServiceInterface
      */
     private function getHolidaysForYear(int $year): array
     {
-        // Cache the holidays for this year for 30 days
-        return Cache::remember("holidays_indonesia_{$year}", now()->addDays(30), function () use ($year) {
-            try {
-                // Using a free API for Indonesian public holidays
-                $response = Http::timeout(5)->get("https://dayoffapi.vercel.app/api?year={$year}");
+        $cacheKey = "holidays_indonesia_{$year}";
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
 
-                if ($response->successful()) {
-                    $data = $response->json();
-                    $holidayDates = [];
+        try {
+            $response = Http::timeout(5)->get("https://dayoffapi.vercel.app/api?year={$year}");
 
+            if ($response->successful()) {
+                $data = $response->json();
+                $holidayDates = [];
+
+                if (is_array($data)) {
                     foreach ($data as $holiday) {
-                        // Normally this API returns {tanggal: "2024-01-01", ...} or similar
-                        // Fallback handling if response changes
                         if (isset($holiday['tanggal'])) {
-                            $holidayDates[] = $holiday['tanggal'];
+                            $holidayDates[] = (string) $holiday['tanggal'];
                         }
                     }
-
-                    return $holidayDates;
                 }
-            } catch (\Exception $e) {
-                Log::warning("Failed to fetch Indonesian holidays for year {$year}: ".$e->getMessage());
-            }
 
-            // Fallback: If API fails, return empty array (only weekends will be skipped)
-            return [];
-        });
+                if ($holidayDates !== []) {
+                    Cache::put($cacheKey, $holidayDates, now()->addDays(30));
+                }
+
+                return $holidayDates;
+            }
+        } catch (\Exception $e) {
+            Log::warning("Failed to fetch Indonesian holidays for year {$year}: ".$e->getMessage());
+        }
+
+        // Do not cache transient API failures; only weekends will be skipped until next attempt
+        return [];
     }
 }

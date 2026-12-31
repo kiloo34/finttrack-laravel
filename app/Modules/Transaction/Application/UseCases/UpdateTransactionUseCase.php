@@ -2,6 +2,8 @@
 
 namespace App\Modules\Transaction\Application\UseCases;
 
+use App\Modules\Account\Domain\Repositories\AccountRepositoryInterface;
+use App\Modules\Account\Domain\ValueObjects\AccountId;
 use App\Modules\Transaction\Application\DTOs\TransactionOutput;
 use App\Modules\Transaction\Application\DTOs\UpdateTransactionInput;
 use App\Modules\Transaction\Domain\Repositories\TransactionRepositoryInterface;
@@ -14,6 +16,7 @@ final class UpdateTransactionUseCase
 {
     public function __construct(
         private readonly TransactionRepositoryInterface $transactionRepository,
+        private readonly AccountRepositoryInterface $accountRepository,
     ) {}
 
     /**
@@ -22,11 +25,23 @@ final class UpdateTransactionUseCase
      */
     public function execute(UpdateTransactionInput $input, int $actingUserId): TransactionOutput
     {
-        return DB::transaction(function () use ($input) {
+        return DB::transaction(function () use ($input, $actingUserId) {
             $transaction = $this->transactionRepository->findById($input->id);
 
             if (! $transaction) {
                 throw new \DomainException('Transaction not found.');
+            }
+
+            $existingAccount = $this->accountRepository->findById(AccountId::fromString((string) $transaction->getAccountId()));
+            if (! $existingAccount || $existingAccount->getUserId() !== $actingUserId) {
+                throw new AuthorizationException('You are not authorized to update this transaction.');
+            }
+
+            if ($input->accountId !== $transaction->getAccountId()) {
+                $targetAccount = $this->accountRepository->findById(AccountId::fromString((string) $input->accountId));
+                if (! $targetAccount || $targetAccount->getUserId() !== $actingUserId) {
+                    throw new AuthorizationException('You are not authorized to move this transaction to the target account.');
+                }
             }
 
             $transaction->update(
@@ -56,11 +71,24 @@ final class UpdateTransactionUseCase
                     ? str_replace('REC-IN-', 'REC-', $ref)
                     : str_replace('REC-', 'REC-IN-', $ref);
 
-                // Update the counterpart in the database
-                TransactionModel::query()->where('reference', $counterpartRef)->update([
-                    'amount' => $transaction->getAmount(),
-                    'status' => $transaction->getStatus()->value,
-                ]);
+                $counterpartId = TransactionModel::query()->where('reference', $counterpartRef)->value('id');
+                if ($counterpartId !== null) {
+                    $counterpart = $this->transactionRepository->findById((int) $counterpartId);
+                    if ($counterpart) {
+                        $counterpart->update(
+                            accountId: $counterpart->getAccountId(),
+                            categoryId: $counterpart->getCategoryId(),
+                            type: $counterpart->getType(),
+                            amount: $transaction->getAmount(),
+                            currency: $counterpart->getCurrency(),
+                            transactionDate: $counterpart->getTransactionDate(),
+                            description: $counterpart->getDescription(),
+                            reference: $counterpart->getReference(),
+                        );
+                        $counterpart->updateStatus($transaction->getStatus());
+                        $this->transactionRepository->save($counterpart);
+                    }
+                }
             }
 
             return TransactionOutput::fromDomain($saved);

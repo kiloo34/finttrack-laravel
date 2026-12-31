@@ -20,6 +20,8 @@ interface TransactionRepositoryInterface
 
     public function delete(int $id): void;
 
+    public function updateAttachmentPath(int $id, string $attachmentPath): void;
+
     /**
      * @param  array<string, mixed>  $filters
      * @return array{income: string, expense: string}

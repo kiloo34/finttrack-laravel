@@ -9,7 +9,7 @@ use App\Modules\Transaction\Application\UseCases\GetTransactionByIdUseCase;
 use App\Modules\Transaction\Application\UseCases\GetTransactionSummaryUseCase;
 use App\Modules\Transaction\Application\UseCases\GetTransactionsUseCase;
 use App\Modules\Transaction\Application\UseCases\UpdateTransactionUseCase;
-use App\Modules\Transaction\Infrastructure\Persistence\Eloquent\Models\TransactionModel;
+use App\Modules\Transaction\Domain\Repositories\TransactionRepositoryInterface;
 use App\Modules\Transaction\Presentation\Http\Requests\StoreTransactionHttpRequest;
 use App\Modules\Transaction\Presentation\Http\Requests\UpdateTransactionHttpRequest;
 use App\Modules\Transaction\Presentation\Http\Resources\TransactionResource;
@@ -19,6 +19,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class TransactionController
 {
@@ -29,6 +30,7 @@ final class TransactionController
         private readonly GetTransactionsUseCase $getTransactionsUseCase,
         private readonly GetTransactionByIdUseCase $getTransactionByIdUseCase,
         private readonly GetTransactionSummaryUseCase $getSummaryUseCase,
+        private readonly TransactionRepositoryInterface $transactionRepository,
         private readonly AuditService $auditService,
     ) {}
 
@@ -100,7 +102,10 @@ final class TransactionController
 
     public function destroy(int $id): Response
     {
-        $this->deleteUseCase->execute($id);
+        /** @var int $userId */
+        $userId = auth()->id();
+
+        $this->deleteUseCase->execute($id, $userId);
 
         $this->auditService->log('transaction_deleted', 'transaction', $id);
 
@@ -133,32 +138,53 @@ final class TransactionController
             'attachment' => 'required|file|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
-        $transaction = TransactionModel::find($id);
+        /** @var int $userId */
+        $userId = auth()->id();
 
-        if (! $transaction) {
+        $output = $this->getTransactionByIdUseCase->execute($id, $userId);
+
+        if (! $output) {
             abort(404, 'Transaction not found.');
-        }
-
-        if ($transaction->account?->user_id !== (int) auth()->id()) {
-            abort(403, 'Unauthorized.');
         }
 
         /** @var UploadedFile $file */
         $file = $request->file('attachment');
-        $path = Storage::disk('public')->putFile('attachments', $file);
+        $path = Storage::disk('local')->putFile('attachments', $file);
 
-        $url = Storage::disk('public')->url($path);
+        if ($path === false) {
+            abort(500, 'Failed to store attachment.');
+        }
 
-        $transaction->update([
-            'attachment_url' => $url,
-        ]);
+        if ($output->attachmentUrl && str_starts_with($output->attachmentUrl, 'attachments/')) {
+            Storage::disk('local')->delete($output->attachmentUrl);
+        }
+
+        $this->transactionRepository->updateAttachmentPath($id, $path);
 
         return response()->json([
             'status' => 'success',
             'message' => 'Attachment uploaded successfully',
             'data' => [
-                'attachment_url' => $url,
+                'attachment_url' => route('api.transactions.attachment.show', ['id' => $id]),
             ],
         ]);
+    }
+
+    public function showAttachment(int $id): StreamedResponse
+    {
+        /** @var int $userId */
+        $userId = auth()->id();
+
+        $output = $this->getTransactionByIdUseCase->execute($id, $userId);
+
+        if (! $output || ! $output->attachmentUrl) {
+            abort(404, 'Attachment not found.');
+        }
+
+        if (! Storage::disk('local')->exists($output->attachmentUrl)) {
+            abort(404, 'Attachment file not found.');
+        }
+
+        return Storage::disk('local')->response($output->attachmentUrl);
     }
 }

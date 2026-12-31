@@ -18,10 +18,19 @@ class UpdateRecurringTransactionHttpRequest extends FormRequest
     /** @return array<string, ValidationRule|array<mixed>|string> */
     public function rules(): array
     {
+        $ownedAccount = Rule::exists('accounts', 'id')->where('user_id', auth()->id());
+
         return [
-            'account_id' => ['sometimes', 'required', 'integer', 'exists:accounts,id'],
-            'destination_account_id' => ['nullable', 'integer', 'exists:accounts,id', 'different:account_id'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'account_id' => ['sometimes', 'required', 'integer', $ownedAccount],
+            'destination_account_id' => ['nullable', 'integer', $ownedAccount, 'different:account_id'],
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->where(function ($q) {
+                    $q->where('user_id', auth()->id())
+                        ->orWhere('is_system', true);
+                }),
+            ],
             'type' => ['sometimes', 'required', 'string', Rule::in(['income', 'expense', 'transfer'])],
             'amount' => ['sometimes', 'required', 'numeric', 'min:0.01'],
             'currency' => ['nullable', 'string', 'size:3'],

@@ -111,7 +111,7 @@ class RecurringTransactionController extends Controller
                 'amount' => 'nullable|numeric|min:0.01',
             ]);
 
-            $this->processSingleUseCase->execute($id, $validated['amount'] ?? null);
+            $this->processSingleUseCase->execute($id, $validated['amount'] ?? null, $request->user()->id);
 
             return response()->json([
                 'message' => 'Recurring transaction executed successfully',

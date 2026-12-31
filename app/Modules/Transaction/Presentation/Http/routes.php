@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('api')->middleware(['api', 'auth:sanctum'])->as('api.')->group(function () {
     Route::get('transactions/summary', [TransactionController::class, 'summary'])->name('transactions.summary');
+    Route::get('transactions/{id}/attachment', [TransactionController::class, 'showAttachment'])->name('transactions.attachment.show');
     Route::post('transactions/{id}/attachment', [TransactionController::class, 'uploadAttachment'])->name('transactions.attachment');
     Route::apiResource('transactions', TransactionController::class);
 

@@ -14,7 +14,8 @@ final class TransactionUpdated implements DomainEventInterface
         public readonly float $amount,
         public readonly string $direction,
         public readonly string $currency,
-        public readonly string $status
+        public readonly string $status,
+        public readonly ?int $previousAccountId = null,
     ) {
         $this->occurredAt = new \DateTimeImmutable;
     }

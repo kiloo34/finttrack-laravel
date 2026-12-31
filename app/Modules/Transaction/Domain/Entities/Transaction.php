@@ -107,6 +107,8 @@ final class Transaction
         ?string $description,
         ?string $reference,
     ): void {
+        $previousAccountId = $this->accountId;
+
         $this->accountId = $accountId;
         $this->categoryId = $categoryId;
         $this->type = $type;
@@ -123,7 +125,8 @@ final class Transaction
             amount: (float) $this->amount,
             direction: $this->ledgerDirection(),
             currency: $this->currency,
-            status: $this->status->value
+            status: $this->status->value,
+            previousAccountId: $previousAccountId !== $this->accountId ? $previousAccountId : null,
         ));
     }
 

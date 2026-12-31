@@ -13,6 +13,8 @@ use App\Modules\Transaction\Domain\ValueObjects\ExecutionType;
 use App\Modules\Transaction\Domain\ValueObjects\TransactionStatus;
 use App\Modules\User\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use App\Notifications\RecurringTransactionExecutedNotification;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -26,7 +28,7 @@ final class ProcessSingleRecurringTransactionUseCase
         private readonly AccountRepositoryInterface $accountRepository,
     ) {}
 
-    public function execute(int $recurringId, ?string $overrideAmount = null): void
+    public function execute(int $recurringId, ?string $overrideAmount = null, ?int $actingUserId = null): void
     {
         $recurring = $this->recurringRepository->findById($recurringId);
 
@@ -34,68 +36,73 @@ final class ProcessSingleRecurringTransactionUseCase
             throw new \InvalidArgumentException('Recurring transaction not found');
         }
 
+        if ($actingUserId !== null && $recurring->getUserId() !== $actingUserId) {
+            throw new AuthorizationException('You are not authorized to execute this recurring transaction.');
+        }
+
         $this->executeForEntity($recurring, $overrideAmount);
     }
 
     public function executeForEntity(RecurringTransaction $recurring, ?string $overrideAmount = null): void
     {
-        $amountToCheck = $overrideAmount ?? $recurring->getAmount();
+        Cache::lock('recurring_transaction:'.$recurring->getId(), 30)->block(5, function () use ($recurring, $overrideAmount) {
+            $amount = $overrideAmount ?? $recurring->getAmount();
 
-        $exists = $this->transactionRepository->existsSimilarTransaction(
-            $recurring->getAccountId(),
-            $recurring->getType(),
-            $amountToCheck,
-            $recurring->getNextRunDate()
-        );
-
-        if ($exists) {
-            // Advance the next run date but do not create the transaction
-            $recurring->advanceNextRunDate($this->holidayService);
-            $this->recurringRepository->save($recurring);
-
-            throw new \LogicException('Transaction already exists for this date. Schedule skipped to next run date.');
-        }
-
-        DB::transaction(function () use ($recurring, $overrideAmount) {
-            // Determine the status of the generated transaction
-            $status = match ($recurring->getExecutionType()) {
-                ExecutionType::AutoComplete => TransactionStatus::Completed->value,
-                ExecutionType::Draft => TransactionStatus::Pending->value,
-            };
-
-            // Create the transaction
-            $input = new CreateTransactionInput(
-                accountId: $recurring->getAccountId(),
-                categoryId: $recurring->getCategoryId(),
-                type: $recurring->getType(),
-                amount: $overrideAmount ?? $recurring->getAmount(),
-                currency: $recurring->getCurrency(),
-                transactionDate: $recurring->getNextRunDate(), // Use the scheduled date, not today
-                description: $recurring->getDescription() ?? 'Recurring Transaction',
-                reference: 'REC-'.$recurring->getId().'-'.time(),
-                status: $status
+            $exists = $this->transactionRepository->existsSimilarTransaction(
+                $recurring->getAccountId(),
+                $recurring->getType(),
+                $amount,
+                $recurring->getNextRunDate()
             );
 
-            $this->createTransactionUseCase->execute($input);
+            if ($exists) {
+                // Advance the next run date but do not create the transaction
+                $recurring->advanceNextRunDate($this->holidayService);
+                $this->recurringRepository->save($recurring);
 
-            if ($recurring->getType() === 'transfer' && $recurring->getDestinationAccountId()) {
-                $incomeInput = new CreateTransactionInput(
-                    accountId: $recurring->getDestinationAccountId(),
-                    categoryId: $recurring->getCategoryId(),
-                    type: 'income',
-                    amount: $recurring->getAmount(),
-                    currency: $recurring->getCurrency(),
-                    transactionDate: $recurring->getNextRunDate(),
-                    description: ($recurring->getDescription() ?? 'Recurring Transfer').' (Received)',
-                    reference: 'REC-IN-'.$recurring->getId().'-'.time(),
-                    status: $status
-                );
-                $this->createTransactionUseCase->execute($incomeInput);
+                throw new \LogicException('Transaction already exists for this date. Schedule skipped to next run date.');
             }
 
-            // Advance the next run date
-            $recurring->advanceNextRunDate($this->holidayService);
-            $this->recurringRepository->save($recurring);
+            DB::transaction(function () use ($recurring, $amount) {
+                $status = match ($recurring->getExecutionType()) {
+                    ExecutionType::AutoComplete => TransactionStatus::Completed->value,
+                    ExecutionType::Draft => TransactionStatus::Pending->value,
+                };
+
+                $timestamp = time();
+
+                $input = new CreateTransactionInput(
+                    accountId: $recurring->getAccountId(),
+                    categoryId: $recurring->getCategoryId(),
+                    type: $recurring->getType(),
+                    amount: $amount,
+                    currency: $recurring->getCurrency(),
+                    transactionDate: $recurring->getNextRunDate(),
+                    description: $recurring->getDescription() ?? 'Recurring Transaction',
+                    reference: 'REC-'.$recurring->getId().'-'.$timestamp,
+                    status: $status
+                );
+
+                $this->createTransactionUseCase->execute($input);
+
+                if ($recurring->getType() === 'transfer' && $recurring->getDestinationAccountId()) {
+                    $incomeInput = new CreateTransactionInput(
+                        accountId: $recurring->getDestinationAccountId(),
+                        categoryId: $recurring->getCategoryId(),
+                        type: 'income',
+                        amount: $amount,
+                        currency: $recurring->getCurrency(),
+                        transactionDate: $recurring->getNextRunDate(),
+                        description: ($recurring->getDescription() ?? 'Recurring Transfer').' (Received)',
+                        reference: 'REC-IN-'.$recurring->getId().'-'.$timestamp,
+                        status: $status
+                    );
+                    $this->createTransactionUseCase->execute($incomeInput);
+                }
+
+                $recurring->advanceNextRunDate($this->holidayService);
+                $this->recurringRepository->save($recurring);
+            });
         });
 
         // Send notification outside DB transaction so queue/broadcast failures never rollback ledger entries

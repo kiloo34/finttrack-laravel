@@ -126,6 +126,13 @@ final class EloquentTransactionRepository implements TransactionRepositoryInterf
         });
     }
 
+    public function updateAttachmentPath(int $id, string $attachmentPath): void
+    {
+        TransactionModel::query()->where('id', $id)->update([
+            'attachment_url' => $attachmentPath,
+        ]);
+    }
+
     /**
      * @param  array<string, mixed>  $filters
      * @return array{income: string, expense: string}

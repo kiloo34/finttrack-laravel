@@ -28,7 +28,11 @@ class TransactionResource extends JsonResource
             'status' => $output->status,
             'account_id' => $output->accountId,
             'category_id' => $output->categoryId,
-            'attachment_url' => $output->attachmentUrl,
+            'attachment_url' => $output->attachmentUrl
+                ? (str_starts_with($output->attachmentUrl, 'http')
+                    ? $output->attachmentUrl
+                    : route('api.transactions.attachment.show', ['id' => $output->id]))
+                : null,
             'created_at' => $output->createdAt,
             'updated_at' => $output->updatedAt,
         ];
