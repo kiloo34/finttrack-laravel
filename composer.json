@@ -17,6 +17,7 @@
         "laravel/pulse": "^1.8",
         "laravel/reverb": "*",
         "laravel/sanctum": "^4.0",
+        "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14"
     },

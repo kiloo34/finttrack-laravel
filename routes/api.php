@@ -18,6 +18,9 @@ Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthApiController::class, 'login'])
         ->middleware('throttle:5,1')
         ->name('api.auth.login');
+    Route::post('/google', [AuthApiController::class, 'googleLogin'])
+        ->middleware('throttle:10,1')
+        ->name('api.auth.google');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthApiController::class, 'logout'])->name('api.auth.logout');

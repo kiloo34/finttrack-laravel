@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import GoogleAuthButton from '@/components/google-auth-button';
 import InputError from '@/components/input-error';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
@@ -23,6 +24,8 @@ export default function Login({ status, canResetPassword }: Props) {
             <Head title="Log in" />
 
             <PasskeyVerify />
+
+            <GoogleAuthButton />
 
             <Form
                 {...store.form()}
