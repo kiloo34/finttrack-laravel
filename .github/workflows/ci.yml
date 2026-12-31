@@ -1,0 +1,231 @@
+name: CI - Code Quality & Testing
+
+on:
+  push:
+    branches: ['main', 'qa', 'dev']
+  pull_request:
+    branches: ['main', 'qa', 'dev']
+
+# Least privilege by default; the promotion job widens this only where it must.
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  enforce-flow:
+    name: Enforce Branch Flow (main <- qa)
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify PR into main originates from qa or hotfix/*
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            qa|hotfix/?*)
+              echo "Allowed source branch '$HEAD_REF' for PR into main."
+              ;;
+            *)
+              echo "::error::PR into main must originate from qa or hotfix/* (got '$HEAD_REF'). Merge feature branches to dev first, then promote dev -> qa."
+              exit 1
+              ;;
+          esac
+
+  static-analysis:
+    name: 🔎 Static Analysis (Linting & Types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-php84-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php84-
+
+      - name: Install Composer Dependencies
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      - name: Run Composer Security Audit
+        run: composer audit --locked
+
+      - name: Run PHPStan
+        run: ./vendor/bin/phpstan analyse --memory-limit=2G
+
+      - name: Run Pint (PHP Style Check)
+        run: ./vendor/bin/pint --parallel --test
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install NPM Dependencies
+        run: npm ci
+
+      # tsc membutuhkan file TypeScript hasil generate Wayfinder
+      # (resources/js/routes, resources/js/actions) yang tidak di-commit.
+      - name: Generate Wayfinder Types
+        run: |
+          php -r "file_exists('.env') || copy('.env.example', '.env');"
+          php artisan key:generate --ansi
+          php artisan wayfinder:generate --with-form
+
+      - name: Run Vite+ Lint & Format Check
+        run: npm run check
+
+      - name: Run TypeScript Checker
+        run: npm run types:check
+
+      - name: Run Frontend Tests (Vitest)
+        run: npx vitest run
+
+  testing:
+    name: 🧪 Automated Testing (Pest PHP)
+    runs-on: ubuntu-latest
+    needs: static-analysis
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_PASSWORD: password
+          POSTGRES_USER: user
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite3, pdo_sqlite, pdo_pgsql
+          coverage: none
+
+      - name: Copy .env
+        run: php -r "file_exists('.env') || copy('.env.example', '.env');"
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-php84-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php84-
+
+      - name: Install Composer Dependencies
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      - name: Setup Node & Compile Assets
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+
+      - name: Generate Application Key
+        run: php artisan key:generate
+
+      - name: Run Directory Permissions
+        run: chmod -R 777 storage bootstrap/cache
+
+      - name: Execute Pest Tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: testing
+          DB_USERNAME: user
+          DB_PASSWORD: password
+        run: php artisan test --parallel
+
+  promote-dev-to-qa:
+    name: Auto-Create PR (dev -> qa)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [static-analysis, testing]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Create Pull Request from dev to qa if needed
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ahead=$(gh api "repos/${REPO}/compare/qa...dev" --jq '.ahead_by')
+          if [ "$ahead" -eq 0 ]; then
+            echo "dev is already synced with qa. Skipping PR creation."
+            exit 0
+          fi
+
+          open_count=$(gh pr list --repo "$REPO" --base qa --head dev --state open --json number --jq 'length')
+          if [ "$open_count" -gt 0 ]; then
+            echo "An open PR from dev to qa already exists."
+            exit 0
+          fi
+
+          gh pr create \
+            --repo "$REPO" \
+            --base qa \
+            --head dev \
+            --title "chore(release): promote dev to qa" \
+            --body "Automated promotion PR created after all CI checks and Pest tests passed on \`dev\`."
+
+  promote-qa-to-main:
+    name: Auto-Create PR (qa -> main)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/qa'
+    needs: [static-analysis, testing]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Create Pull Request from qa to main if needed
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ahead=$(gh api "repos/${REPO}/compare/main...qa" --jq '.ahead_by')
+          if [ "$ahead" -eq 0 ]; then
+            echo "qa is already synced with main. Skipping PR creation."
+            exit 0
+          fi
+
+          open_count=$(gh pr list --repo "$REPO" --base main --head qa --state open --json number --jq 'length')
+          if [ "$open_count" -gt 0 ]; then
+            echo "An open PR from qa to main already exists."
+            exit 0
+          fi
+
+          gh pr create \
+            --repo "$REPO" \
+            --base main \
+            --head qa \
+            --title "chore(release): promote qa to main" \
+            --body "Automated release PR created after all CI checks and Pest tests passed on \`qa\`. Reviewer must complete UAT, approve, merge manually, and tag SemVer on \`main\`."
