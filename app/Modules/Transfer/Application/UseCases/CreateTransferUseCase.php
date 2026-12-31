@@ -2,6 +2,7 @@
 
 namespace App\Modules\Transfer\Application\UseCases;
 
+use App\Modules\Account\Infrastructure\Services\AccountBalanceService;
 use App\Modules\Transfer\Application\DTOs\CreateTransferInput;
 use App\Modules\Transfer\Application\DTOs\TransferOutput;
 use App\Modules\Transfer\Domain\Entities\Transfer;
@@ -12,6 +13,7 @@ final class CreateTransferUseCase
 {
     public function __construct(
         private readonly TransferRepositoryInterface $transferRepository,
+        private readonly AccountBalanceService $balanceService,
     ) {}
 
     public function execute(CreateTransferInput $input): TransferOutput
@@ -27,6 +29,9 @@ final class CreateTransferUseCase
             );
 
             $saved = $this->transferRepository->save($transfer);
+
+            $this->balanceService->recalculateAndUpdate($input->fromAccountId);
+            $this->balanceService->recalculateAndUpdate($input->toAccountId);
 
             return TransferOutput::fromDomain($saved);
         });

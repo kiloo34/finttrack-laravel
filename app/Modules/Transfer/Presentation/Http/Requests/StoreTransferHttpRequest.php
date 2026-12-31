@@ -5,6 +5,7 @@ namespace App\Modules\Transfer\Presentation\Http\Requests;
 use App\Modules\Transfer\Application\DTOs\CreateTransferInput;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTransferHttpRequest extends FormRequest
 {
@@ -18,9 +19,11 @@ class StoreTransferHttpRequest extends FormRequest
      */
     public function rules(): array
     {
+        $ownedAccount = Rule::exists('accounts', 'id')->where('user_id', auth()->id());
+
         return [
-            'from_account_id' => ['required', 'exists:accounts,id'],
-            'to_account_id' => ['required', 'exists:accounts,id', 'different:from_account_id'],
+            'from_account_id' => ['required', $ownedAccount],
+            'to_account_id' => ['required', $ownedAccount, 'different:from_account_id'],
             'amount' => ['required', 'numeric', 'gt:0', 'max:99999999999999'],
             'currency' => ['required', 'string', 'size:3'],
             'transaction_date' => ['required', 'date'],
