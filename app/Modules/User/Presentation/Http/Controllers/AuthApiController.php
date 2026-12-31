@@ -8,6 +8,7 @@ use App\Modules\User\Presentation\Http\Requests\LoginApiRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthApiController extends Controller
 {
@@ -49,7 +50,10 @@ class AuthApiController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()?->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json([
             'status' => 'success',
@@ -74,4 +78,3 @@ class AuthApiController extends Controller
         ], 200);
     }
 }
-
