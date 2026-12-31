@@ -39,6 +39,15 @@ class LedgerEntryModel extends Model
         'created_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (LedgerEntryModel $entry) {
+            if ($entry->created_at === null) {
+                $entry->created_at = CarbonImmutable::now();
+            }
+        });
+    }
+
     /** @return BelongsTo<AccountModel, $this> */
     public function account(): BelongsTo
     {
