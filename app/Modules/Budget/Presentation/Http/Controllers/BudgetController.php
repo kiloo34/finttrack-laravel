@@ -76,4 +76,3 @@ final class BudgetController
         return response()->noContent();
     }
 }
-

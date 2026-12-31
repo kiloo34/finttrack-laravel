@@ -12,4 +12,3 @@ final class CreateBudgetInput
         public readonly int $year,
     ) {}
 }
-

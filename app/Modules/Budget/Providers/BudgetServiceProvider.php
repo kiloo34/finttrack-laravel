@@ -21,4 +21,3 @@ class BudgetServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../Presentation/Http/routes.php');
     }
 }
-

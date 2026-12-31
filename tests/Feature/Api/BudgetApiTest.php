@@ -203,4 +203,3 @@ it('enforces user isolation so User A cannot access User B budget', function () 
         ->assertStatus(200)
         ->assertJsonMissing(['id' => $otherBudget->id]);
 });
-

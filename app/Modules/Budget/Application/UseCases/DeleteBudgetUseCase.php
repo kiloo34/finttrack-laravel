@@ -21,4 +21,3 @@ final class DeleteBudgetUseCase
         $this->budgetRepository->delete($id);
     }
 }
-

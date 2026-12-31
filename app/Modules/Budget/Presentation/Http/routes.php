@@ -6,4 +6,3 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('api')->middleware(['api', 'auth:sanctum'])->as('api.')->group(function () {
     Route::apiResource('budgets', BudgetController::class);
 });
-

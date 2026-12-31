@@ -35,4 +35,3 @@ interface BudgetRepositoryInterface
      */
     public function getCategoryNames(array $categoryIds): array;
 }
-

@@ -32,4 +32,3 @@ class BudgetResource extends JsonResource
         ];
     }
 }
-

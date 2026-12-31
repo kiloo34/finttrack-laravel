@@ -13,4 +13,3 @@ final class UpdateBudgetInput
         public readonly ?int $year = null,
     ) {}
 }
-

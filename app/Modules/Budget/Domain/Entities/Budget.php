@@ -129,4 +129,3 @@ final class Budget
         return $this->updatedAt;
     }
 }
-

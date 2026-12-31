@@ -49,4 +49,3 @@ class UpdateBudgetHttpRequest extends FormRequest
         );
     }
 }
-
