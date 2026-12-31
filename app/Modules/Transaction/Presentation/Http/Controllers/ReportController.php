@@ -17,13 +17,21 @@ final class ReportController
         /** @var int $userId */
         $userId = (int) auth()->id();
 
+        $validated = $request->validate([
+            'type' => ['nullable', 'string', 'max:50'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date'],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+            'year' => ['nullable', 'integer', 'between:2000,2100'],
+        ]);
+
         $data = $this->reportQueryService->categoryBreakdown(
             userId: $userId,
-            type: (string) $request->input('type', 'expense'),
-            startDate: $request->filled('start_date') ? (string) $request->input('start_date') : null,
-            endDate: $request->filled('end_date') ? (string) $request->input('end_date') : null,
-            month: $request->filled('month') ? (int) $request->input('month') : null,
-            year: $request->filled('year') ? (int) $request->input('year') : null,
+            type: isset($validated['type']) ? (string) $validated['type'] : 'expense',
+            startDate: isset($validated['start_date']) ? (string) $validated['start_date'] : null,
+            endDate: isset($validated['end_date']) ? (string) $validated['end_date'] : null,
+            month: isset($validated['month']) ? (int) $validated['month'] : null,
+            year: isset($validated['year']) ? (int) $validated['year'] : null,
         );
 
         return response()->json([
@@ -37,7 +45,11 @@ final class ReportController
         /** @var int $userId */
         $userId = (int) auth()->id();
 
-        $months = (int) $request->input('months', 6);
+        $validated = $request->validate([
+            'months' => ['nullable', 'integer'],
+        ]);
+
+        $months = (int) ($validated['months'] ?? 6);
         if ($months < 1) {
             $months = 6;
         } elseif ($months > 12) {

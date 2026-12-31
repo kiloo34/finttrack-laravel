@@ -39,16 +39,26 @@ final class TransactionController
         /** @var int $userId */
         $userId = auth()->id();
 
-        $filters = $request->only([
-            'account_id', 'category_id', 'type', 'start_date', 'end_date',
-            'search', 'min_amount', 'max_amount', 'status',
+        $validated = $request->validate([
+            'account_id' => ['nullable', 'integer'],
+            'category_id' => ['nullable', 'integer'],
+            'type' => ['nullable', 'string', 'max:50'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date'],
+            'min_amount' => ['nullable', 'numeric'],
+            'max_amount' => ['nullable', 'numeric'],
+            'search' => ['nullable', 'string', 'max:255'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer'],
         ]);
-        $perPage = (int) $request->input('per_page', 10);
+
+        $perPage = (int) ($validated['per_page'] ?? 10);
         if (! in_array($perPage, [10, 20, 50, 100])) {
             $perPage = 10;
         }
 
-        $result = $this->getTransactionsUseCase->execute($userId, $filters, $perPage, (int) $request->input('page', 1));
+        $result = $this->getTransactionsUseCase->execute($userId, $validated, $perPage, (int) ($validated['page'] ?? 1));
 
         return TransactionResource::collection(collect($result['data']))->additional([
             'meta' => [
@@ -117,9 +127,17 @@ final class TransactionController
         /** @var int $userId */
         $userId = auth()->id();
 
-        $filters = $request->only([
-            'account_id', 'category_id', 'type', 'start_date', 'end_date',
-            'search', 'min_amount', 'max_amount', 'status', 'exclude_reference_prefix',
+        $filters = $request->validate([
+            'account_id' => ['nullable', 'integer'],
+            'category_id' => ['nullable', 'integer'],
+            'type' => ['nullable', 'string', 'max:50'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date'],
+            'min_amount' => ['nullable', 'numeric'],
+            'max_amount' => ['nullable', 'numeric'],
+            'search' => ['nullable', 'string', 'max:255'],
+            'exclude_reference_prefix' => ['nullable', 'string', 'max:100'],
         ]);
 
         $output = $this->getSummaryUseCase->execute($userId, $filters);
@@ -149,6 +167,17 @@ final class TransactionController
 
         /** @var UploadedFile $file */
         $file = $request->file('attachment');
+
+        $realPath = $file->getRealPath();
+        if ($realPath === false || @getimagesize($realPath) === false) {
+            return response()->json([
+                'message' => 'The attachment must be a valid image file.',
+                'errors' => [
+                    'attachment' => ['The attachment must be a valid image file.'],
+                ],
+            ], 422);
+        }
+
         $path = Storage::disk('local')->putFile('attachments', $file);
 
         if ($path === false) {

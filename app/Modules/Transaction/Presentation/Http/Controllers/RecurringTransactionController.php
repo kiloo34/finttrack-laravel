@@ -30,9 +30,20 @@ class RecurringTransactionController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->only(['account_id', 'is_active']);
-        $perPage = (int) $request->query('per_page', 15);
-        $page = (int) $request->query('page', 1);
+        $validated = $request->validate([
+            'account_id' => ['nullable', 'integer'],
+            'is_active' => ['nullable', 'boolean'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $filters = array_filter([
+            'account_id' => $validated['account_id'] ?? null,
+            'is_active' => $validated['is_active'] ?? null,
+        ], fn ($value) => $value !== null);
+
+        $perPage = (int) ($validated['per_page'] ?? 15);
+        $page = (int) ($validated['page'] ?? 1);
 
         $result = $this->getUseCase->paginateForUser(
             $request->user()->id,
