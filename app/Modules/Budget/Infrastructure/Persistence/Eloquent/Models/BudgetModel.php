@@ -5,7 +5,6 @@ namespace App\Modules\Budget\Infrastructure\Persistence\Eloquent\Models;
 use App\Modules\Category\Infrastructure\Persistence\Eloquent\Models\CategoryModel;
 use App\Modules\User\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -23,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class BudgetModel extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
     protected $table = 'budgets';
 
@@ -57,4 +56,3 @@ class BudgetModel extends Model
         return $this->belongsTo(CategoryModel::class, 'category_id');
     }
 }
-
