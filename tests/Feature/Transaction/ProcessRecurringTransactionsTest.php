@@ -92,4 +92,41 @@ class ProcessRecurringTransactionsTest extends TestCase
 
         $this->assertDatabaseCount('transactions', 0);
     }
+
+    public function test_it_automatically_processes_due_recurring_transactions_via_http_fallback()
+    {
+        Notification::fake();
+        Carbon::setTestNow('2026-09-01 10:00:00');
+
+        $user = UserModel::factory()->create();
+        $account = AccountModel::factory()->create(['user_id' => $user->id]);
+        $category = CategoryModel::factory()->create(['user_id' => $user->id]);
+
+        $recurring = RecurringTransactionModel::create([
+            'user_id' => $user->id,
+            'account_id' => $account->id,
+            'category_id' => $category->id,
+            'type' => 'expense',
+            'amount' => 75000,
+            'currency' => 'IDR',
+            'frequency' => 'monthly',
+            'execution_type' => ExecutionType::AutoComplete->value,
+            'next_run_date' => Carbon::now()->format('Y-m-d H:i:s'),
+            'is_active' => true,
+        ]);
+
+        // Without running artisan command, hitting an authenticated GET endpoint triggers the fallback
+        $response = $this->actingAs($user, 'sanctum')->getJson('/api/transactions');
+        $response->assertOk();
+
+        $this->assertDatabaseHas('transactions', [
+            'account_id' => $account->id,
+            'type' => 'expense',
+            'amount' => 75000,
+            'status' => 'completed',
+        ]);
+
+        $recurring->refresh();
+        $this->assertEquals(Carbon::now()->addMonth()->format('Y-m-d'), $recurring->next_run_date->format('Y-m-d'));
+    }
 }

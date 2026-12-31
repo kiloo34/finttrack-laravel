@@ -14,6 +14,7 @@ use App\Modules\Transaction\Domain\ValueObjects\TransactionStatus;
 use App\Modules\User\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use App\Notifications\RecurringTransactionExecutedNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 final class ProcessSingleRecurringTransactionUseCase
 {
@@ -95,8 +96,10 @@ final class ProcessSingleRecurringTransactionUseCase
             // Advance the next run date
             $recurring->advanceNextRunDate($this->holidayService);
             $this->recurringRepository->save($recurring);
+        });
 
-            // Send notification
+        // Send notification outside DB transaction so queue/broadcast failures never rollback ledger entries
+        try {
             $account = $this->accountRepository->findById(AccountId::fromString($recurring->getAccountId()));
             if ($account) {
                 $user = UserModel::find($account->getUserId());
@@ -110,6 +113,8 @@ final class ProcessSingleRecurringTransactionUseCase
                     ));
                 }
             }
-        });
+        } catch (\Throwable $e) {
+            Log::warning('Failed to dispatch recurring transaction notification for ID '.$recurring->getId().': '.$e->getMessage());
+        }
     }
 }

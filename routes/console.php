@@ -13,5 +13,5 @@ use Illuminate\Support\Facades\Schedule;
 // Schedule::command('transactions:process-recurring')->dailyAt('09:00');
 
 Schedule::command('transactions:process-recurring')
-    ->everyTwoHours()
-    ->withoutOverlapping();
+    ->everySixHours()
+    ->withoutOverlapping(60);
