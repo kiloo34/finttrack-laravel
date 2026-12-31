@@ -41,13 +41,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('viewPulse', function (User $user) {
-        // Ganti dengan email admin Anda
-            return $user->email === 'robileksono@gmail.com';
-        });
         $this->configureDefaults();
-        Gate::define('viewPulse', function (User $user) {
-            return $user->email === 'robileksono@gmail.com';
+
+        Gate::define('viewPulse', function (User $user): bool {
+            $adminEmail = config('pulse.admin_email');
+
+            return is_string($adminEmail) && $adminEmail !== '' && $user->email === $adminEmail;
         });
     }
 
