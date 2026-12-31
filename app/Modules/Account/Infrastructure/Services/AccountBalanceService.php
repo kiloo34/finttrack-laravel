@@ -33,19 +33,16 @@ final class AccountBalanceService
             $debitsQuery->where('created_at', '<=', $asOfDate);
         }
 
-        $credits = $creditsQuery->sum('amount');
-        $debits = $debitsQuery->sum('amount');
+        $creditsStr = (string) $creditsQuery->sum('amount');
+        $debitsStr = (string) $debitsQuery->sum('amount');
 
-        /** @var numeric-string $initial */
-        $initial = $initialBalance;
+        if (! is_numeric($creditsStr) || ! is_numeric($debitsStr) || ! is_numeric($initialBalance)) {
+            throw new \RuntimeException('Invalid numeric value encountered during balance calculation.');
+        }
 
-        /** @var numeric-string $diff */
-        $diff = bcsub((string) $credits, (string) $debits, 2);
+        $diff = bcsub($creditsStr, $debitsStr, 2);
 
-        $balance = bcadd($initial, $diff, 2);
-
-        /** @var numeric-string $balance */
-        return $balance;
+        return bcadd($initialBalance, $diff, 2);
     }
 
     /**
@@ -136,8 +133,8 @@ final class AccountBalanceService
         $debitsStr = (string) $debits;
         $initialStr = (string) $account->initial_balance;
 
-        if (! is_numeric($initialStr)) {
-            throw new \RuntimeException('Invalid initial balance encountered during balance calculation.');
+        if (! is_numeric($creditsStr) || ! is_numeric($debitsStr) || ! is_numeric($initialStr)) {
+            throw new \RuntimeException('Invalid numeric value encountered during balance calculation.');
         }
 
         $diff = bcsub($creditsStr, $debitsStr, 2);

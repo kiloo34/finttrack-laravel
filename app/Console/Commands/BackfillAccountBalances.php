@@ -53,8 +53,8 @@ class BackfillAccountBalances extends Command
             $debitsStr = (string) $debits;
             $initialStr = (string) $account->initial_balance;
 
-            if (! is_numeric($initialStr)) {
-                throw new \RuntimeException('Invalid initial balance encountered during backfill.');
+            if (! is_numeric($creditsStr) || ! is_numeric($debitsStr) || ! is_numeric($initialStr)) {
+                throw new \RuntimeException('Invalid numeric value encountered during backfill.');
             }
 
             $diff = bcsub($creditsStr, $debitsStr, 2);

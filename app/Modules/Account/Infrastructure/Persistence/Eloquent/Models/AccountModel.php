@@ -65,7 +65,9 @@ class AccountModel extends Model
     {
         static::creating(function (AccountModel $account) {
             if (! array_key_exists('current_balance', $account->getAttributes()) || $account->getRawOriginal('current_balance') === null) {
-                $account->current_balance = $account->initial_balance ?? 0;
+                $account->current_balance = is_numeric($account->initial_balance)
+                    ? $account->initial_balance
+                    : '0.00';
             }
         });
 
