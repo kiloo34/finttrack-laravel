@@ -32,6 +32,8 @@ return [
 
     'path' => env('PULSE_PATH', 'pulse'),
 
+    'admin_email' => env('PULSE_ADMIN_EMAIL'),
+
     /*
     |--------------------------------------------------------------------------
     | Pulse Master Switch
