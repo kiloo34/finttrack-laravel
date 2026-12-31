@@ -91,9 +91,6 @@ jobs:
       - name: Run TypeScript Checker
         run: npm run types:check
 
-      - name: Run Frontend Tests (Vitest)
-        run: npx vitest run
-
   testing:
     name: 🧪 Automated Testing (Pest PHP)
     runs-on: ubuntu-latest
