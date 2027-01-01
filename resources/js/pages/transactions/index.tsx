@@ -1,14 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { format } from 'date-fns';
-import {
-    Plus,
-    ArrowRightLeft,
-    TrendingUp,
-    TrendingDown,
-    Pencil,
-    CheckCircle2,
-} from 'lucide-react';
-import { Search } from 'lucide-react';
+import { Plus, Pencil, CheckCircle2, Search } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import AmountDisplay from '@/components/AmountDisplay';
@@ -32,6 +24,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TransactionsIndex() {
     const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -117,7 +110,7 @@ export default function TransactionsIndex() {
                     : confirmTransaction.amount,
                 status: 'completed',
             });
-            toast.success('Transaction confirmed!');
+            toast.success('Transaction confirmed');
             setConfirmTransaction(null);
             fetchTransactions();
         } catch (error) {
@@ -142,31 +135,36 @@ export default function TransactionsIndex() {
     return (
         <>
             <Head title="Transactions" />
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold tracking-tight">
+            <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 pb-12 sm:p-6 lg:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h1 className="text-2xl font-medium tracking-[-0.02em]">
                         Transactions
                     </h1>
                     <Button
+                        className="min-h-11 w-full sm:w-auto"
                         onClick={() => router.visit('/transactions/create')}
                     >
-                        <Plus className="mr-2 h-4 w-4" /> Add Transaction
+                        <Plus className="h-4 w-4" strokeWidth={1.75} /> Add
+                        transaction
                     </Button>
                 </div>
 
                 {/* Filters */}
-                <div className="mb-2 flex flex-col gap-4 sm:flex-row">
-                    <div className="relative flex-1">
-                        <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
+                <div className="mb-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <div className="relative min-w-0 flex-1 sm:min-w-[220px]">
+                        <Search
+                            className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <Input
                             type="text"
-                            placeholder="Search description or reference..."
+                            placeholder="Search description or reference"
                             className="pl-9"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
                     </div>
-                    <div className="flex gap-4">
+                    <div className="flex flex-wrap gap-3">
                         <Input
                             type="date"
                             value={startDate}
@@ -223,82 +221,77 @@ export default function TransactionsIndex() {
                     </div>
                 </div>
 
-                <Card className="border-sidebar-border/70 shadow-sm dark:border-sidebar-border">
-                    <CardHeader>
-                        <CardTitle>All Transactions</CardTitle>
+                <Card className="overflow-hidden border-border">
+                    <CardHeader className="px-5 py-4">
+                        <CardTitle className="text-[15px] font-medium">
+                            All transactions
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-0">
                         {isLoading ? (
-                            <div className="space-y-4">
+                            <div className="divide-y divide-border border-t border-border">
                                 {[...Array(5)].map((_, i) => (
                                     <div
                                         key={i}
-                                        className="flex items-center gap-4"
+                                        className="flex items-center justify-between gap-4 px-5 py-3.5"
                                     >
-                                        <div className="h-10 w-10 animate-pulse rounded-full bg-muted" />
                                         <div className="flex-1 space-y-2">
-                                            <div className="h-4 w-1/4 animate-pulse rounded bg-muted" />
-                                            <div className="h-3 w-1/5 animate-pulse rounded bg-muted" />
+                                            <Skeleton className="h-4 w-1/3" />
+                                            <Skeleton className="h-3 w-1/4" />
                                         </div>
+                                        <Skeleton className="h-4 w-24" />
                                     </div>
                                 ))}
                             </div>
                         ) : transactions.length > 0 ? (
-                            <div className="space-y-4">
+                            <div className="flex flex-col">
                                 {transactions.map((tx) => (
                                     <div
                                         key={tx.id}
-                                        className="group flex items-center justify-between border-b border-border/50 pb-4 last:border-0 last:pb-0"
+                                        className={`group flex items-center justify-between gap-3 border-t border-l-2 border-border px-5 py-3.5 transition-colors hover:bg-muted/60 ${
+                                            tx.type === 'income'
+                                                ? 'border-l-[var(--credit)]'
+                                                : tx.type === 'expense'
+                                                  ? 'border-l-[var(--debit)]'
+                                                  : 'border-l-border'
+                                        }`}
                                     >
-                                        <div className="flex items-center gap-4">
-                                            <div
-                                                className={`rounded-full p-2 ${
-                                                    tx.type === 'income'
-                                                        ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                                        : tx.type === 'expense'
-                                                          ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'
-                                                          : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-                                                }`}
-                                            >
-                                                {tx.type === 'income' ? (
-                                                    <TrendingUp size={16} />
-                                                ) : tx.type === 'expense' ? (
-                                                    <TrendingDown size={16} />
-                                                ) : (
-                                                    <ArrowRightLeft size={16} />
-                                                )}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm leading-none font-medium">
-                                                    {tx.description ||
-                                                        (tx.category?.name ??
-                                                            'Uncategorized')}
-                                                </p>
-                                                <p className="mt-1 text-xs text-muted-foreground">
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-medium text-foreground">
+                                                {tx.description ||
+                                                    (tx.category?.name ??
+                                                        'Uncategorized')}
+                                            </p>
+                                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                                                <span>
                                                     {format(
                                                         new Date(
                                                             tx.transaction_date,
                                                         ),
-                                                        'MMM dd, yyyy',
-                                                    )}{' '}
-                                                    • {tx.account?.name}
-                                                </p>
+                                                        'd MMM yyyy',
+                                                    )}
+                                                </span>
+                                                <span>·</span>
+                                                <span>
+                                                    {tx.account?.name ??
+                                                        'Account'}
+                                                </span>
                                                 {tx.status === 'pending' && (
                                                     <Badge
                                                         variant="outline"
-                                                        className="mt-1 border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] text-amber-500"
+                                                        className="px-1.5 py-0 text-[11px] font-medium text-muted-foreground"
                                                     >
-                                                        Pending Draft
+                                                        Pending draft
                                                     </Badge>
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-4">
+                                        <div className="flex shrink-0 items-center gap-3">
                                             {tx.status === 'pending' && (
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="h-8 border-amber-500/30 text-xs hover:bg-amber-500/10 hover:text-amber-600"
+                                                    className="h-8 text-xs"
                                                     onClick={() => {
                                                         setConfirmTransaction(
                                                             tx,
@@ -310,49 +303,58 @@ export default function TransactionsIndex() {
                                                         );
                                                     }}
                                                 >
-                                                    <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+                                                    <CheckCircle2
+                                                        className="h-3.5 w-3.5"
+                                                        strokeWidth={1.5}
+                                                    />
                                                     Confirm
                                                 </Button>
                                             )}
-                                            <div
-                                                className={`font-medium ${
+                                            <span
+                                                className={`text-sm font-medium whitespace-nowrap ${
                                                     tx.type === 'income'
-                                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                                        ? 'text-[var(--credit)]'
                                                         : tx.type === 'expense'
-                                                          ? 'text-red-600 dark:text-red-400'
-                                                          : ''
+                                                          ? 'text-[var(--debit)]'
+                                                          : 'text-foreground'
                                                 }`}
                                             >
-                                                {tx.type === 'income'
-                                                    ? '+'
-                                                    : tx.type === 'expense'
-                                                      ? '-'
-                                                      : ''}
                                                 <AmountDisplay
                                                     amount={Number(tx.amount)}
-                                                    showSymbol={false}
+                                                    sign={
+                                                        tx.type === 'income'
+                                                            ? '+'
+                                                            : tx.type ===
+                                                                'expense'
+                                                              ? '-'
+                                                              : ''
+                                                    }
                                                 />
-                                            </div>
+                                            </span>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="opacity-0 transition-opacity group-hover:opacity-100"
+                                                className="h-9 w-9 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+                                                aria-label="Edit transaction"
                                                 onClick={() =>
                                                     router.visit(
                                                         `/transactions/${tx.id}/edit`,
                                                     )
                                                 }
                                             >
-                                                <Pencil className="h-4 w-4 text-muted-foreground" />
+                                                <Pencil
+                                                    className="h-4 w-4 text-muted-foreground"
+                                                    strokeWidth={1.5}
+                                                />
                                             </Button>
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         ) : (
-                            <div className="py-8 text-center">
-                                <p className="text-muted-foreground">
-                                    No transactions found.
+                            <div className="border-t border-border px-5 py-10 text-center">
+                                <p className="text-sm text-muted-foreground">
+                                    No transactions found
                                 </p>
                             </div>
                         )}

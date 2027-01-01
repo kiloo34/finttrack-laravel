@@ -383,7 +383,7 @@ export default function AccountsIndex() {
                             </div>
                         </div>
                         <div className="px-6 pt-0 pb-6">
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tracking-[-0.02em]">
                                 <AmountDisplay amount={group.total} />
                             </div>
                         </div>
@@ -544,18 +544,23 @@ export default function AccountsIndex() {
     );
 
     return (
-        <div className="flex h-full flex-1 flex-col gap-6 p-6">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
             <Head title="Accounts" />
 
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-semibold">Accounts</h1>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-medium tracking-[-0.02em]">
+                        Accounts
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Manage your financial accounts and wallets.
                     </p>
                 </div>
-                <Button onClick={() => handleOpenModal()}>
-                    <Plus className="mr-2 h-4 w-4" /> Add Account
+                <Button
+                    className="min-h-11 w-full sm:w-auto"
+                    onClick={() => handleOpenModal()}
+                >
+                    <Plus className="h-4 w-4" strokeWidth={1.75} /> Add account
                 </Button>
             </div>
 
@@ -563,46 +568,50 @@ export default function AccountsIndex() {
                 {/* Main Left Section */}
                 <div className="flex flex-col gap-6 lg:col-span-9">
                     <div className="grid gap-4 md:grid-cols-3">
-                        <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                        <div className="rounded-xl border border-border bg-card p-6 text-card-foreground">
                             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <h3 className="text-sm font-medium tracking-tight">
-                                    Total Balance
+                                <h3 className="text-[13px] font-medium text-muted-foreground">
+                                    Total balance
                                 </h3>
-                                <Wallet className="h-4 w-4 text-muted-foreground" />
+                                <Wallet
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                             </div>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-medium tracking-[-0.02em]">
                                 <AmountDisplay amount={totalBalance} />
                             </div>
                         </div>
 
-                        <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                        <div className="rounded-xl border border-border bg-card p-6 text-card-foreground">
                             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <h3 className="text-sm font-medium tracking-tight">
-                                    Total Piutang
+                                <h3 className="text-[13px] font-medium text-muted-foreground">
+                                    Total piutang
                                 </h3>
-                                <HandCoins className="h-4 w-4 text-emerald-500" />
+                                <HandCoins
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                             </div>
-                            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                            <div className="text-2xl font-medium tracking-[-0.02em] text-[var(--credit)]">
                                 <AmountDisplay amount={totalReceivable} />
                             </div>
                         </div>
 
-                        <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                        <div className="rounded-xl border border-border bg-card p-6 text-card-foreground">
                             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <h3 className="text-sm font-medium tracking-tight">
-                                    Total Hutang
+                                <h3 className="text-[13px] font-medium text-muted-foreground">
+                                    Total hutang
                                 </h3>
-                                <CreditCard className="h-4 w-4 text-red-500" />
+                                <CreditCard
+                                    className="h-4 w-4 text-muted-foreground"
+                                    strokeWidth={1.5}
+                                />
                             </div>
-                            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
+                            <div className="text-2xl font-medium tracking-[-0.02em] text-[var(--debit)]">
                                 <AmountDisplay amount={totalDebt} />
                             </div>
                         </div>
-                    </div>
-
-                    {/* Placeholder for future content on the left side */}
-                    <div className="flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-center text-muted-foreground">
-                        <p>Ruang untuk konten tambahan nanti (Chart/Laporan)</p>
                     </div>
 
                     <div className="lg:hidden">

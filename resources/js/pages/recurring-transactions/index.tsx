@@ -161,40 +161,48 @@ export default function RecurringTransactionsPage() {
     return (
         <>
             <Head title="Recurring Transactions" />
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
-                            <CalendarClock className="h-6 w-6 text-primary" />
-                            Recurring Transactions
+            <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 pb-12 sm:p-6 lg:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0">
+                        <h1 className="text-2xl font-medium tracking-[-0.02em] text-foreground">
+                            Recurring transactions
                         </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Manage your automated and scheduled transactions.
                         </p>
                     </div>
                     <Button
+                        className="min-h-11 w-full sm:w-auto"
                         onClick={() => {
                             setEditingSchedule(null);
                             setIsFormOpen(true);
                         }}
                     >
-                        <Plus className="mr-2 h-4 w-4" /> New Schedule
+                        <Plus className="h-4 w-4" strokeWidth={1.75} /> New
+                        schedule
                     </Button>
                 </div>
 
-                <Card className="border-sidebar-border/70 dark:border-sidebar-border/50">
-                    <CardHeader>
-                        <CardTitle>Active Schedules</CardTitle>
+                <Card className="overflow-hidden border-border">
+                    <CardHeader className="px-5 py-4">
+                        <CardTitle className="text-[15px] font-medium">
+                            Active schedules
+                        </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-0">
                         {isLoading ? (
-                            <div className="py-8 text-center text-muted-foreground">
-                                Loading schedules...
+                            <div className="border-t border-border py-8 text-center text-sm text-muted-foreground">
+                                Loading schedules
                             </div>
                         ) : recurring.length === 0 ? (
-                            <div className="py-8 text-center text-muted-foreground">
-                                <CalendarClock className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" />
-                                <p>No recurring transactions found.</p>
+                            <div className="border-t border-border py-10 text-center text-muted-foreground">
+                                <CalendarClock
+                                    className="mx-auto mb-3 h-8 w-8 text-muted-foreground/50"
+                                    strokeWidth={1.5}
+                                />
+                                <p className="text-sm">
+                                    No recurring transactions found
+                                </p>
                                 <Button
                                     variant="link"
                                     className="mt-2"
@@ -204,20 +212,26 @@ export default function RecurringTransactionsPage() {
                                 </Button>
                             </div>
                         ) : (
-                            <div className="space-y-4">
+                            <div className="flex flex-col">
                                 {recurring.map((rt) => (
                                     <div
                                         key={rt.id}
-                                        className="flex items-center justify-between rounded-lg border bg-card p-4"
+                                        className={`flex flex-wrap items-center justify-between gap-4 border-t border-l-2 border-border px-5 py-4 transition-colors hover:bg-muted/60 ${
+                                            rt.type === 'income'
+                                                ? 'border-l-[var(--credit)]'
+                                                : rt.type === 'expense'
+                                                  ? 'border-l-[var(--debit)]'
+                                                  : 'border-l-border'
+                                        }`}
                                     >
-                                        <div className="flex items-center gap-4">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                                                 {getTypeIcon(rt.type)}
                                             </div>
-                                            <div>
-                                                <h4 className="font-semibold">
+                                            <div className="min-w-0">
+                                                <h4 className="truncate text-sm font-medium text-foreground">
                                                     {rt.description ||
-                                                        'Unnamed Schedule'}
+                                                        'Unnamed schedule'}
                                                 </h4>
                                                 <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                                                     <span className="capitalize">
@@ -272,7 +286,7 @@ export default function RecurringTransactionsPage() {
                                             <div className="text-right">
                                                 <AmountDisplay
                                                     amount={Number(rt.amount)}
-                                                    className="text-lg font-bold"
+                                                    className="text-base font-medium"
                                                 />
                                                 <div className="mt-1 flex items-center justify-end gap-1 text-xs text-muted-foreground">
                                                     {rt.isActive ? (

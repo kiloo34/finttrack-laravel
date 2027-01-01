@@ -1,34 +1,29 @@
 import { Head, Link } from '@inertiajs/react';
 import { format } from 'date-fns';
 import {
-    Wallet,
-    TrendingUp,
-    TrendingDown,
-    Activity,
-    ArrowRightLeft,
-    Plus,
     ArrowDown,
     ArrowUp,
     CheckCircle2,
     Eye,
     EyeOff,
+    Plus,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import AmountDisplay from '@/components/AmountDisplay';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
-    DialogHeader,
-    DialogTitle,
     DialogDescription,
     DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import axios from '@/lib/axios';
 import { dashboard } from '@/routes';
 import type { Account, Transaction } from '@/types/finance';
@@ -70,11 +65,11 @@ export default function Dashboard() {
                     : confirmTransaction.amount,
                 status: 'completed',
             });
-            toast.success('Transaction confirmed!');
+            toast.success('Transaction confirmed');
             window.location.reload();
         } catch (error) {
             console.error('Failed to confirm transaction', error);
-            toast.error('Failed to confirm transaction.');
+            toast.error('Failed to confirm transaction');
         }
     };
 
@@ -95,7 +90,6 @@ export default function Dashboard() {
                         ),
                     ]);
                 setAccounts(accountsRes.data.data);
-
                 setTodayIncome(Number(summaryRes.data.data.income));
                 setTodayExpense(Number(summaryRes.data.data.expense));
 
@@ -110,7 +104,7 @@ export default function Dashboard() {
             }
         };
 
-        fetchData();
+        void fetchData();
     }, []);
 
     const totalBalance = accounts.reduce(
@@ -118,357 +112,345 @@ export default function Dashboard() {
         0,
     );
 
+    const todayLabel = format(new Date(), 'd MMMM yyyy');
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div className="grid gap-4 md:grid-cols-3">
-                    <Card className="border-sidebar-border/70 bg-gradient-to-br from-emerald-50 to-white shadow-sm transition-all hover:shadow-md dark:border-emerald-900/50 dark:from-emerald-950/40 dark:to-zinc-900/80 dark:shadow-emerald-900/20">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                Total Net Worth
-                            </CardTitle>
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                                    onClick={() =>
-                                        setIsNetWorthHidden(!isNetWorthHidden)
-                                    }
-                                    title={
-                                        isNetWorthHidden
-                                            ? 'Show balance'
-                                            : 'Hide balance'
-                                    }
-                                >
-                                    {isNetWorthHidden ? (
-                                        <EyeOff className="h-4 w-4" />
-                                    ) : (
-                                        <Eye className="h-4 w-4" />
-                                    )}
-                                </Button>
-                                <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                            </div>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">
-                                {isNetWorthHidden ? (
-                                    '•••••••'
-                                ) : (
-                                    <AmountDisplay amount={totalBalance} />
-                                )}
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                Across {accounts.length} active accounts
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-sidebar-border/70 bg-gradient-to-br from-emerald-50 to-white shadow-sm transition-all hover:shadow-md dark:border-emerald-900/50 dark:from-emerald-950/40 dark:to-zinc-900/80 dark:shadow-emerald-900/20">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                Today's Income
-                            </CardTitle>
-                            <TrendingUp className="h-4 w-4 text-emerald-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                                +{' '}
-                                <AmountDisplay
-                                    amount={todayIncome}
-                                    showSymbol={false}
-                                />
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                {format(new Date(), 'dd MMMM yyyy')}
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-sidebar-border/70 bg-gradient-to-br from-red-50 to-white shadow-sm transition-all hover:shadow-md dark:border-red-900/50 dark:from-red-950/40 dark:to-zinc-900/80 dark:shadow-red-900/20">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                Today's Expenses
-                            </CardTitle>
-                            <TrendingDown className="h-4 w-4 text-red-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-                                -{' '}
-                                <AmountDisplay
-                                    amount={todayExpense}
-                                    showSymbol={false}
-                                />
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                {format(new Date(), 'dd MMMM yyyy')}
-                            </p>
-                        </CardContent>
-                    </Card>
+            <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 pb-12 sm:p-6 lg:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0">
+                        <h1 className="text-2xl font-medium tracking-[-0.02em] text-foreground">
+                            Overview
+                        </h1>
+                        <p className="mt-0.5 text-[13px] text-muted-foreground">
+                            {todayLabel}
+                        </p>
+                    </div>
+                    <Button asChild className="min-h-11 w-full sm:w-auto">
+                        <Link href="/transactions/create">
+                            <Plus className="h-4 w-4" strokeWidth={1.75} />
+                            Record transaction
+                        </Link>
+                    </Button>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                    <Card className="border-sidebar-border/70 shadow-sm transition-all hover:shadow-md md:col-span-1 lg:col-span-4 dark:border-sidebar-border/50 dark:bg-zinc-900/50">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Activity className="h-5 w-5" />
-                                Recent Transactions
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {isLoading ? (
-                                <div className="space-y-4">
-                                    {[...Array(4)].map((_, i) => (
-                                        <div
-                                            key={i}
-                                            className="flex items-center gap-4"
-                                        >
-                                            <div className="h-10 w-10 animate-pulse rounded-full bg-muted" />
-                                            <div className="flex-1 space-y-2">
-                                                <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
-                                                <div className="h-3 w-1/4 animate-pulse rounded bg-muted" />
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : transactions.length > 0 ? (
-                                <div className="space-y-6">
-                                    {transactions.map((tx) => (
-                                        <div
-                                            key={tx.id}
-                                            className="flex items-center justify-between"
-                                        >
-                                            <div className="flex items-center gap-4">
-                                                <div
-                                                    className={`rounded-full p-2 ${
-                                                        tx.type === 'income'
-                                                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                                            : tx.type ===
-                                                                'expense'
-                                                              ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'
-                                                              : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-                                                    }`}
-                                                >
-                                                    {tx.type === 'income' ? (
-                                                        <TrendingUp size={16} />
-                                                    ) : tx.type ===
-                                                      'expense' ? (
-                                                        <TrendingDown
-                                                            size={16}
-                                                        />
-                                                    ) : (
-                                                        <ArrowRightLeft
-                                                            size={16}
-                                                        />
-                                                    )}
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm leading-none font-medium">
-                                                        {tx.description ||
-                                                            (tx.category
-                                                                ?.name ??
-                                                                'Uncategorized')}
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-muted-foreground">
-                                                        {format(
-                                                            new Date(
-                                                                tx.transaction_date,
-                                                            ),
-                                                            'MMM dd, yyyy',
-                                                        )}{' '}
-                                                        • {tx.account?.name}
-                                                    </p>
-                                                    {tx.status ===
-                                                        'pending' && (
-                                                        <Badge
-                                                            variant="outline"
-                                                            className="mt-1 border-amber-500/30 bg-amber-500/10 px-1.5 py-0 text-[10px] text-amber-500"
-                                                        >
-                                                            Pending Draft
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-3 text-right">
-                                                {tx.status === 'pending' && (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        className="h-8 border-amber-500/30 text-xs hover:bg-amber-500/10 hover:text-amber-600"
-                                                        onClick={() => {
-                                                            setConfirmTransaction(
-                                                                tx,
-                                                            );
-                                                            setConfirmAmount(
-                                                                Number(
-                                                                    tx.amount,
-                                                                ).toString(),
-                                                            );
-                                                        }}
-                                                    >
-                                                        <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
-                                                        Confirm
-                                                    </Button>
-                                                )}
-                                                <div
-                                                    className={`font-medium ${
-                                                        tx.type === 'income'
-                                                            ? 'text-emerald-600 dark:text-emerald-400'
-                                                            : tx.type ===
-                                                                'expense'
-                                                              ? 'text-red-600 dark:text-red-400'
-                                                              : ''
-                                                    }`}
-                                                >
-                                                    {tx.type === 'income'
-                                                        ? '+'
-                                                        : tx.type === 'expense'
-                                                          ? '-'
-                                                          : ''}
-                                                    <AmountDisplay
-                                                        amount={Number(
-                                                            tx.amount,
-                                                        )}
-                                                        showSymbol={false}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center py-8 text-center">
-                                    <div className="mb-4 rounded-full bg-muted p-4">
-                                        <Wallet className="h-8 w-8 text-muted-foreground" />
-                                    </div>
-                                    <h3 className="text-lg font-medium">
-                                        No transactions yet
-                                    </h3>
-                                    <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                                        You haven't recorded any transactions.
-                                        Start tracking your finances by adding
-                                        one.
-                                    </p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-sidebar-border/70 shadow-sm transition-all hover:shadow-md md:col-span-1 lg:col-span-3 dark:border-sidebar-border/50 dark:bg-zinc-900/50">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle>Accounts Overview</CardTitle>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-6 py-5">
+                        <div className="flex min-h-7 items-center justify-between gap-2">
+                            <span className="text-[13px] font-medium text-muted-foreground">
+                                Net worth
+                            </span>
                             <Button
                                 variant="ghost"
+                                size="icon"
+                                className="-my-2 -mr-2 h-11 w-11 text-muted-foreground hover:text-foreground"
+                                onClick={() =>
+                                    setIsNetWorthHidden(!isNetWorthHidden)
+                                }
+                                aria-label={
+                                    isNetWorthHidden
+                                        ? 'Show net worth balance'
+                                        : 'Hide net worth balance'
+                                }
+                                aria-pressed={isNetWorthHidden}
+                            >
+                                {isNetWorthHidden ? (
+                                    <EyeOff
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                ) : (
+                                    <Eye
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                )}
+                            </Button>
+                        </div>
+                        <div className="truncate font-mono text-[26px] leading-tight font-medium tracking-[-0.02em] text-foreground tabular-nums">
+                            {isNetWorthHidden ? (
+                                'Rp ••••••'
+                            ) : (
+                                <AmountDisplay amount={totalBalance} />
+                            )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Across {accounts.length} active accounts
+                        </p>
+                    </div>
+
+                    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-6 py-5">
+                        <div className="flex min-h-7 items-center">
+                            <span className="text-[13px] font-medium text-muted-foreground">
+                                Today's income
+                            </span>
+                        </div>
+                        <div className="truncate text-[26px] leading-tight font-medium tracking-[-0.02em] text-[var(--credit)]">
+                            <AmountDisplay amount={todayIncome} sign="+" />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {todayLabel}
+                        </p>
+                    </div>
+
+                    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-6 py-5">
+                        <div className="flex min-h-7 items-center">
+                            <span className="text-[13px] font-medium text-muted-foreground">
+                                Today's expenses
+                            </span>
+                        </div>
+                        <div className="truncate text-[26px] leading-tight font-medium tracking-[-0.02em] text-[var(--debit)]">
+                            <AmountDisplay amount={todayExpense} sign="-" />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            {todayLabel}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+                    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card lg:col-span-7">
+                        <div className="flex items-center justify-between gap-3 px-5 py-4">
+                            <h2 className="text-[15px] font-medium text-foreground">
+                                Recent transactions
+                            </h2>
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="h-9"
+                            >
+                                <Link href="/transactions">View all</Link>
+                            </Button>
+                        </div>
+
+                        {isLoading ? (
+                            <div className="divide-y divide-border border-t border-border">
+                                {[...Array(4)].map((_, i) => (
+                                    <div
+                                        key={i}
+                                        className="flex items-center justify-between gap-4 px-5 py-3.5"
+                                    >
+                                        <div className="flex-1 space-y-2">
+                                            <Skeleton className="h-4 w-2/5" />
+                                            <Skeleton className="h-3 w-1/3" />
+                                        </div>
+                                        <Skeleton className="h-4 w-24" />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : transactions.length > 0 ? (
+                            <div className="flex flex-col">
+                                {transactions.map((tx) => (
+                                    <div
+                                        key={tx.id}
+                                        className={`flex items-center justify-between gap-3 border-t border-l-2 border-border px-5 py-3.5 transition-colors hover:bg-muted/60 ${
+                                            tx.type === 'income'
+                                                ? 'border-l-[var(--credit)]'
+                                                : tx.type === 'expense'
+                                                  ? 'border-l-[var(--debit)]'
+                                                  : 'border-l-border'
+                                        }`}
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-medium text-foreground">
+                                                {tx.description ||
+                                                    (tx.category?.name ??
+                                                        'Uncategorized')}
+                                            </p>
+                                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                                                <span>
+                                                    {tx.account?.name ??
+                                                        'Account'}
+                                                </span>
+                                                <span>·</span>
+                                                <span>
+                                                    {format(
+                                                        new Date(
+                                                            tx.transaction_date,
+                                                        ),
+                                                        'd MMM yyyy',
+                                                    )}
+                                                </span>
+                                                {tx.status === 'pending' && (
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="px-1.5 py-0 text-[11px] font-medium text-muted-foreground"
+                                                    >
+                                                        Pending draft
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="flex shrink-0 items-center gap-3 text-right">
+                                            {tx.status === 'pending' && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="h-8 text-xs"
+                                                    onClick={() => {
+                                                        setConfirmTransaction(
+                                                            tx,
+                                                        );
+                                                        setConfirmAmount(
+                                                            Number(
+                                                                tx.amount,
+                                                            ).toString(),
+                                                        );
+                                                    }}
+                                                >
+                                                    <CheckCircle2
+                                                        className="h-3.5 w-3.5"
+                                                        strokeWidth={1.5}
+                                                    />
+                                                    Confirm
+                                                </Button>
+                                            )}
+                                            <span
+                                                className={`text-sm font-medium whitespace-nowrap ${
+                                                    tx.type === 'income'
+                                                        ? 'text-[var(--credit)]'
+                                                        : tx.type === 'expense'
+                                                          ? 'text-[var(--debit)]'
+                                                          : 'text-foreground'
+                                                }`}
+                                            >
+                                                <AmountDisplay
+                                                    amount={Number(tx.amount)}
+                                                    sign={
+                                                        tx.type === 'income'
+                                                            ? '+'
+                                                            : tx.type ===
+                                                                'expense'
+                                                              ? '-'
+                                                              : ''
+                                                    }
+                                                />
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="border-t border-border px-5 py-10 text-center">
+                                <p className="text-sm font-medium text-foreground">
+                                    No transactions recorded today
+                                </p>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Add an entry to update your ledger balance.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card lg:col-span-5">
+                        <div className="flex items-center justify-between gap-3 px-5 py-4">
+                            <h2 className="text-[15px] font-medium text-foreground">
+                                Accounts
+                            </h2>
+                            <Button
+                                variant="outline"
                                 size="sm"
                                 onClick={() =>
                                     setAccountSortOrder((prev) =>
                                         prev === 'desc' ? 'asc' : 'desc',
                                     )
                                 }
-                                className="h-8 text-muted-foreground"
+                                className="h-9 text-xs text-muted-foreground"
                             >
                                 {accountSortOrder === 'desc' ? (
                                     <>
-                                        Highest{' '}
-                                        <ArrowDown className="ml-1 h-4 w-4" />
+                                        Highest first
+                                        <ArrowDown
+                                            className="h-3.5 w-3.5"
+                                            strokeWidth={1.5}
+                                        />
                                     </>
                                 ) : (
                                     <>
-                                        Lowest{' '}
-                                        <ArrowUp className="ml-1 h-4 w-4" />
+                                        Lowest first
+                                        <ArrowUp
+                                            className="h-3.5 w-3.5"
+                                            strokeWidth={1.5}
+                                        />
                                     </>
                                 )}
                             </Button>
-                        </CardHeader>
-                        <CardContent>
-                            {isLoading ? (
-                                <div className="space-y-4">
-                                    {[...Array(3)].map((_, i) => (
+                        </div>
+
+                        {isLoading ? (
+                            <div className="divide-y divide-border border-t border-border">
+                                {[...Array(3)].map((_, i) => (
+                                    <div
+                                        key={i}
+                                        className="flex items-center justify-between gap-4 px-5 py-3.5"
+                                    >
+                                        <Skeleton className="h-4 w-1/3" />
+                                        <Skeleton className="h-4 w-24" />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : accounts.length > 0 ? (
+                            <div className="flex flex-col">
+                                {[...accounts]
+                                    .sort((a, b) =>
+                                        accountSortOrder === 'desc'
+                                            ? Number(b.current_balance) -
+                                              Number(a.current_balance)
+                                            : Number(a.current_balance) -
+                                              Number(b.current_balance),
+                                    )
+                                    .slice(0, 5)
+                                    .map((account) => (
                                         <div
-                                            key={i}
-                                            className="flex items-center justify-between"
+                                            key={account.id}
+                                            className="flex items-center justify-between gap-3 border-t border-border px-5 py-3.5 transition-colors hover:bg-muted/60"
                                         >
-                                            <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
-                                            <div className="h-4 w-1/4 animate-pulse rounded bg-muted" />
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-medium text-foreground">
+                                                    {account.name}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground capitalize">
+                                                    {account.type.replace(
+                                                        '_',
+                                                        ' ',
+                                                    )}
+                                                </p>
+                                            </div>
+                                            <span className="shrink-0 text-sm font-medium whitespace-nowrap text-foreground">
+                                                <AmountDisplay
+                                                    amount={Number(
+                                                        account.current_balance,
+                                                    )}
+                                                />
+                                            </span>
                                         </div>
                                     ))}
-                                </div>
-                            ) : accounts.length > 0 ? (
-                                <div className="space-y-4">
-                                    {[...accounts]
-                                        .sort((a, b) =>
-                                            accountSortOrder === 'desc'
-                                                ? Number(b.current_balance) -
-                                                  Number(a.current_balance)
-                                                : Number(a.current_balance) -
-                                                  Number(b.current_balance),
-                                        )
-                                        .slice(0, 5)
-                                        .map((account) => (
-                                            <div
-                                                key={account.id}
-                                                className="flex items-center justify-between border-b border-border/50 pb-4 last:border-0 last:pb-0"
-                                            >
-                                                <div>
-                                                    <p className="font-medium">
-                                                        {account.name}
-                                                    </p>
-                                                    <p className="text-xs text-muted-foreground capitalize">
-                                                        {account.type.replace(
-                                                            '_',
-                                                            ' ',
-                                                        )}
-                                                    </p>
-                                                </div>
-                                                <div className="font-semibold">
-                                                    <AmountDisplay
-                                                        amount={Number(
-                                                            account.current_balance,
-                                                        )}
-                                                    />
-                                                </div>
-                                            </div>
-                                        ))}
-                                </div>
-                            ) : (
-                                <p className="py-4 text-center text-sm text-muted-foreground">
-                                    No accounts found.
-                                </p>
-                            )}
-                        </CardContent>
-                    </Card>
+                            </div>
+                        ) : (
+                            <div className="border-t border-border px-5 py-8 text-center text-sm text-muted-foreground">
+                                No accounts found
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
-            {/* Floating Action Button */}
-            <Link
-                href="/transactions/create"
-                className="group fixed right-6 bottom-6 z-50 flex h-12 items-center overflow-hidden rounded-full bg-emerald-600 font-medium text-white shadow-lg shadow-emerald-600/30 transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-700 hover:shadow-xl hover:shadow-emerald-700/40 focus:outline-none md:right-8 md:bottom-8 md:h-14"
-            >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center md:h-14 md:w-14">
-                    <Plus className="h-6 w-6 transition-transform duration-300 group-hover:rotate-90" />
-                </div>
-                <div className="flex h-full max-w-0 items-center overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-in-out group-hover:max-w-[200px] group-hover:pr-6 group-hover:opacity-100 md:group-hover:pr-8">
-                    <span>Add Transaction</span>
-                </div>
-            </Link>
-
-            {/* Confirm Transaction Dialog */}
             <Dialog
                 open={confirmTransaction !== null}
                 onOpenChange={(open) => !open && setConfirmTransaction(null)}
             >
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>Confirm Transaction</DialogTitle>
+                        <DialogTitle>Confirm transaction</DialogTitle>
                         <DialogDescription>
                             Confirm or adjust the final amount before marking
                             this transaction as completed.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-2 py-4">
-                        <Label htmlFor="confirmAmount">Actual Amount</Label>
+                        <Label htmlFor="confirmAmount">Actual amount</Label>
                         <Input
                             id="confirmAmount"
                             type="number"
@@ -486,7 +468,7 @@ export default function Dashboard() {
                             Cancel
                         </Button>
                         <Button variant="default" onClick={handleConfirmSubmit}>
-                            Confirm Transaction
+                            Confirm transaction
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -207,7 +207,7 @@ export function NotificationDetailDialog({
                         typeof metadata === 'object' &&
                         Object.keys(metadata).length > 0 && (
                             <div className="space-y-2 rounded-lg border border-border/60 bg-muted/40 p-3 text-xs">
-                                <p className="text-[11px] font-semibold tracking-wider text-foreground uppercase">
+                                <p className="text-xs font-medium text-foreground">
                                     Informasi Tambahan
                                 </p>
                                 <div className="grid grid-cols-2 gap-2 pt-1">

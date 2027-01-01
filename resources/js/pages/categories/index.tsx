@@ -78,16 +78,16 @@ export default function CategoriesIndex() {
 
     const renderCategoryItem = (category: Category, isSubcategory = false) => {
         const children = categories.filter((c) => c.parent_id === category.id);
-        const colorClass =
+        const tickClass =
             category.type === 'income'
-                ? 'text-emerald-500 bg-emerald-50'
-                : 'text-red-500 bg-red-50';
+                ? 'border-l-[var(--credit)]'
+                : 'border-l-[var(--debit)]';
         const isExpanded = !!expandedCategories[category.id];
 
         return (
             <div key={category.id} className="space-y-2">
                 <div
-                    className={`flex items-center justify-between rounded-xl border bg-card p-4 shadow-sm transition-colors ${isSubcategory ? 'ml-8 bg-muted/20' : ''} ${children.length > 0 ? 'cursor-pointer hover:bg-muted/50' : ''}`}
+                    className={`flex items-center justify-between rounded-xl border border-l-2 border-border bg-card p-4 transition-colors ${tickClass} ${isSubcategory ? 'ml-8 bg-muted/30' : ''} ${children.length > 0 ? 'cursor-pointer hover:bg-muted/60' : ''}`}
                     onClick={(e) => {
                         if (children.length > 0) {
                             toggleExpand(category.id, e);
@@ -95,12 +95,13 @@ export default function CategoriesIndex() {
                     }}
                 >
                     <div className="flex items-center gap-3">
-                        <div className={`rounded-lg p-2 ${colorClass}`}>
-                            <Tags className="h-4 w-4" />
-                        </div>
+                        <Tags
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
                         <span className="font-medium">{category.name}</span>
                         {children.length > 0 && !isSubcategory && (
-                            <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
+                            <span className="text-xs text-muted-foreground tabular-nums">
                                 {children.length} sub
                             </span>
                         )}
@@ -155,18 +156,23 @@ export default function CategoriesIndex() {
     };
 
     return (
-        <div className="flex h-full flex-1 flex-col gap-6 p-6">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
             <Head title="Categories" />
 
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-semibold">Categories</h1>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-medium tracking-[-0.02em]">
+                        Categories
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Organize your income and expenses.
                     </p>
                 </div>
-                <Button onClick={() => handleOpenModal()}>
-                    <Plus className="mr-2 h-4 w-4" /> Add Category
+                <Button
+                    className="min-h-11 w-full sm:w-auto"
+                    onClick={() => handleOpenModal()}
+                >
+                    <Plus className="h-4 w-4" strokeWidth={1.75} /> Add category
                 </Button>
             </div>
 
@@ -174,20 +180,23 @@ export default function CategoriesIndex() {
                 {/* Expense Categories */}
                 <div className="space-y-4">
                     <div className="flex items-center gap-2">
-                        <TrendingDown className="h-5 w-5 text-red-500" />
-                        <h2 className="text-xl font-medium">
-                            Expense Categories
+                        <TrendingDown
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
+                        <h2 className="text-base font-medium">
+                            Expense categories
                         </h2>
                     </div>
                     <div className="grid gap-3">
                         {isLoading ? (
                             <p className="text-sm text-muted-foreground">
-                                Loading...
+                                Loading
                             </p>
                         ) : expenseCategories.length === 0 ? (
                             <div className="rounded-xl border border-dashed bg-card py-6 text-center">
                                 <p className="text-sm text-muted-foreground">
-                                    No expense categories yet.
+                                    No expense categories yet
                                 </p>
                             </div>
                         ) : (
@@ -201,20 +210,23 @@ export default function CategoriesIndex() {
                 {/* Income Categories */}
                 <div className="space-y-4">
                     <div className="flex items-center gap-2">
-                        <TrendingUp className="h-5 w-5 text-emerald-500" />
-                        <h2 className="text-xl font-medium">
-                            Income Categories
+                        <TrendingUp
+                            className="h-4 w-4 text-muted-foreground"
+                            strokeWidth={1.5}
+                        />
+                        <h2 className="text-base font-medium">
+                            Income categories
                         </h2>
                     </div>
                     <div className="grid gap-3">
                         {isLoading ? (
                             <p className="text-sm text-muted-foreground">
-                                Loading...
+                                Loading
                             </p>
                         ) : incomeCategories.length === 0 ? (
                             <div className="rounded-xl border border-dashed bg-card py-6 text-center">
                                 <p className="text-sm text-muted-foreground">
-                                    No income categories yet.
+                                    No income categories yet
                                 </p>
                             </div>
                         ) : (
